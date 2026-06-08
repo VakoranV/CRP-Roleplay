@@ -55,11 +55,14 @@ const config = {
     mainChannelId: cleanText(process.env.MAIN_LOG_CHANNEL_ID, "1512775914797142247"),
     gameAdminChannelId: cleanText(process.env.GAME_ADMIN_LOG_CHANNEL_ID, "1513543120585756732")
   },
+  bot: {
+    activityText: cleanText(process.env.BOT_ACTIVITY_TEXT, "discord.gg/creepespor | creepe-sports.com")
+  },
   status: {
     channelIds: parseCsv(process.env.STATUS_CHANNEL_IDS).length
       ? parseCsv(process.env.STATUS_CHANNEL_IDS)
       : defaultStatusChannelIds,
-    updateMs: parseMsFromSeconds(process.env.STATUS_UPDATE_SECONDS, 60),
+    updateMs: parseMsFromSeconds(process.env.STATUS_UPDATE_SECONDS, 600),
     title: cleanText(process.env.STATUS_TITLE, "Creep Roleplay"),
     bannerUrl: cleanText(
       process.env.STATUS_BANNER_URL,

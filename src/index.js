@@ -6,7 +6,6 @@ const {
   MessageFlags,
   Partials
 } = require("discord.js");
-const packageJson = require("../package.json");
 const { startAdminLogServer, stopAdminLogServer } = require("./adminLogServer");
 const { config } = require("./config");
 const { registerCommands } = require("./commands");
@@ -109,7 +108,7 @@ async function handleSlashCommand(interaction) {
 client.once(Events.ClientReady, async () => {
   console.log(`[ready] ${client.user.tag} aktif.`);
   client.user.setPresence({
-    activities: [{ name: `Creep Roleplay v${packageJson.version}`, type: ActivityType.Watching }],
+    activities: [{ name: config.bot.activityText, type: ActivityType.Watching }],
     status: "online"
   });
 
