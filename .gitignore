@@ -6,3 +6,5 @@ yarn-debug.log*
 yarn-error.log*
 data/*.json
 !data/.gitkeep
+recordings/*.ogg
+!recordings/.gitkeep

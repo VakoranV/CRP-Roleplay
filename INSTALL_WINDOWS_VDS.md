@@ -38,8 +38,9 @@ FIVEM_PORT=30120
 FIVEM_CONNECT=connect 46.203.182.7
 FIVEM_STATUS_URL=
 STATUS_UPDATE_SECONDS=60
-STATUS_BANNER_URL=
+STATUS_BANNER_URL=https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-banner.png
 STATUS_TITLE=Creep Roleplay
+STATUS_NOTIFY_ROLE_ID=1512415466436432003
 STATUS_CHANNEL_IDS=1512781671135576266,1512423949437243462
 OWNER_NOTIFY_ID=905510931709165639
 MAIN_LOG_CHANNEL_ID=1512775914797142247
@@ -69,14 +70,17 @@ FIVEM_LOG_SECRET=degistir-beni
 VOICE_CHANNEL_ID=1512465438976639247
 VOICE_REVIEW_ROLE_IDS=1512427745508855960,1512427476909818007,1512427393933901845
 VOICE_RECORDING_ENABLED=false
+VOICE_RECORDING_MAX_SECONDS=600
+VOICE_SELF_MUTE=false
+VOICE_SELF_DEAF=false
 OWNER_IDS=
 "@ | Set-Content -Encoding UTF8 .env
 npm run doctor
 ```
 
-`FIVEM_LOG_SECRET` icin `degistir-beni` yerine kendine ozel uzun bir anahtar kullan. FiveM `server.cfg` icindeki `creep_admin_logger_secret` ile ayni olmali.
+`FIVEM_LOG_SECRET` için `degistir-beni` yerine kendine özel uzun bir anahtar kullan. FiveM `server.cfg` içindeki `creep_admin_logger_secret` ile aynı olmalı.
 
-## Guncelleme / Restart
+## Güncelleme / Restart
 
 ```powershell
 cd C:\bots\CRP-Roleplay
@@ -98,8 +102,10 @@ pm2 logs creep-roleplay-guardbot --lines 80
 
 Bot acilinca otomatik olarak:
 
-- FiveM durum mesajlarini iki kanalda kurar/gunceller.
-- Ticket panelini ticket kanalina kurar/gunceller.
+- FiveM durum mesajlarını iki kanalda kurar/günceller.
+- Ticket panelini ticket kanalına kurar/günceller.
 - Slash komutlarini kaydeder.
-- Ses kanalina girer.
+- Ses kanalına girer.
+- `/kayit-al` komutu ile isteğe bağlı ses kaydı alır.
+- Durum online/offline değişince `1512415466436432003` rolünü etiketler.
 - FiveM admin log endpointini acar: `http://VDS-IP:3117/fivem/admin-log`

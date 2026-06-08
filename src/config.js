@@ -61,7 +61,11 @@ const config = {
       : defaultStatusChannelIds,
     updateMs: parseMsFromSeconds(process.env.STATUS_UPDATE_SECONDS, 60),
     title: cleanText(process.env.STATUS_TITLE, "Creep Roleplay"),
-    bannerUrl: cleanText(process.env.STATUS_BANNER_URL)
+    bannerUrl: cleanText(
+      process.env.STATUS_BANNER_URL,
+      "https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-banner.png"
+    ),
+    notifyRoleId: cleanText(process.env.STATUS_NOTIFY_ROLE_ID, "1512415466436432003")
   },
   fivem: {
     host: cleanText(process.env.FIVEM_HOST, "46.203.182.7"),
@@ -105,7 +109,10 @@ const config = {
     reviewRoleIds: parseCsv(process.env.VOICE_REVIEW_ROLE_IDS).length
       ? parseCsv(process.env.VOICE_REVIEW_ROLE_IDS)
       : ["1512427745508855960", "1512427476909818007", "1512427393933901845"],
-    recordingEnabled: cleanText(process.env.VOICE_RECORDING_ENABLED, "false").toLowerCase() === "true"
+    recordingEnabled: cleanText(process.env.VOICE_RECORDING_ENABLED, "false").toLowerCase() === "true",
+    recordingMaxMs: parsePositiveInt(process.env.VOICE_RECORDING_MAX_SECONDS, 600) * 1000,
+    selfMute: cleanText(process.env.VOICE_SELF_MUTE, "false").toLowerCase() === "true",
+    selfDeaf: cleanText(process.env.VOICE_SELF_DEAF, "false").toLowerCase() === "true"
   },
   ticket: {
     channelId: cleanText(process.env.TICKET_CHANNEL_ID, "1513523938947239936")

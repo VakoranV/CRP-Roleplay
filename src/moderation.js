@@ -20,12 +20,12 @@ async function setWarningRole(member, config, level) {
 
   for (const roleId of roleIds) {
     if (member.roles.cache.has(roleId) && roleId !== targetRoleId) {
-      await member.roles.remove(roleId, "Creep Roleplay uyari seviyesi guncellendi").catch(() => null);
+      await member.roles.remove(roleId, "Creep Roleplay uyarı seviyesi güncellendi").catch(() => null);
     }
   }
 
   if (targetRoleId && !member.roles.cache.has(targetRoleId)) {
-    await member.roles.add(targetRoleId, `Creep Roleplay uyari ${level}`).catch(() => null);
+      await member.roles.add(targetRoleId, `Creep Roleplay uyarı ${level}`).catch(() => null);
   }
 }
 
@@ -34,7 +34,7 @@ async function clearWarningRoles(member, config) {
 
   for (const roleId of roleIds) {
     if (member.roles.cache.has(roleId)) {
-      await member.roles.remove(roleId, "Creep Roleplay uyari sifirlama").catch(() => null);
+      await member.roles.remove(roleId, "Creep Roleplay uyarı sıfırlama").catch(() => null);
     }
   }
 }
@@ -81,16 +81,16 @@ async function handleModerationMessage(message, storage, config) {
     if (record.familyStrikes >= config.moderation.strikesBeforeFirstWarning) {
       record.warningLevel = 1;
       await setWarningRole(message.member, config, 1);
-      text = `<@${message.author.id}> ailevi kufur yasagi sebebiyle 1. uyari rolunu aldi.`;
+      text = `<@${message.author.id}> ailevi küfür yasağı sebebiyle 1. uyarı rolünü aldı.`;
     } else {
-      text = `<@${message.author.id}> ailevi kufur yasak. Ilk uyariya kalan hak: ${remaining}.`;
+      text = `<@${message.author.id}> ailevi küfür yasak. İlk uyarıya kalan hak: ${remaining}.`;
     }
   } else if (record.warningLevel < 3) {
     record.warningLevel += 1;
     await setWarningRole(message.member, config, record.warningLevel);
-    text = `<@${message.author.id}> kufur ihlali sebebiyle ${record.warningLevel}. uyari rolunu aldi.`;
+    text = `<@${message.author.id}> küfür ihlali sebebiyle ${record.warningLevel}. uyarı rolünü aldı.`;
   } else {
-    text = `<@${message.author.id}> zaten 3. uyari seviyesinde. Mesaj silindi.`;
+    text = `<@${message.author.id}> zaten 3. uyarı seviyesinde. Mesaj silindi.`;
   }
 
   storage.setUser(message.guild.id, message.author.id, record);
@@ -103,8 +103,8 @@ function formatWarningRecord(record) {
   }
 
   return [
-    `Uyari seviyesi: ${record.warningLevel || 0}`,
-    `Ailevi kufur ihlali: ${record.familyStrikes || 0}`,
+    `Uyarı seviyesi: ${record.warningLevel || 0}`,
+    `Ailevi küfür ihlali: ${record.familyStrikes || 0}`,
     `Toplam ihlal: ${record.totalViolations || 0}`,
     `Son ihlal: ${record.lastViolationAt || "Yok"}`
   ].join("\n");

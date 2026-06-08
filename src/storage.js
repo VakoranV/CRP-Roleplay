@@ -21,10 +21,11 @@ class JsonStorage {
         ticketPanels: parsed.ticketPanels || {},
         tickets: parsed.tickets || {},
         users: parsed.users || {},
-        dailyActions: parsed.dailyActions || {}
+        dailyActions: parsed.dailyActions || {},
+        statusState: parsed.statusState || {}
       };
     } catch (error) {
-      console.warn(`[storage] state okunamadi, temiz baslatiliyor: ${error.message}`);
+      console.warn(`[storage] state okunamadı, temiz başlatılıyor: ${error.message}`);
       return this.empty();
     }
   }
@@ -35,7 +36,8 @@ class JsonStorage {
       ticketPanels: {},
       tickets: {},
       users: {},
-      dailyActions: {}
+      dailyActions: {},
+      statusState: {}
     };
   }
 
@@ -132,6 +134,15 @@ class JsonStorage {
     record[action] = Number(record[action] || 0) + 1;
     this.save();
     return record;
+  }
+
+  getStatusState(guildId) {
+    return this.getGuildBucket("statusState", guildId).state;
+  }
+
+  setStatusState(guildId, state) {
+    this.getGuildBucket("statusState", guildId).state = state;
+    this.save();
   }
 }
 

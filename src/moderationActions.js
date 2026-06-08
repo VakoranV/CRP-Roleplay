@@ -12,6 +12,7 @@ const {
   stripAuthority
 } = require("./policy");
 const { formatDuration, parseDuration, todayKey } = require("./time");
+const { startVoiceRecording } = require("./voiceRecorder");
 
 function memberLabel(userOrMember) {
   const user = userOrMember.user || userOrMember;
@@ -20,15 +21,15 @@ function memberLabel(userOrMember) {
 
 function assertMemberTarget(interaction, targetMember) {
   if (!targetMember) {
-    return "Kullanici bu sunucuda bulunamadi.";
+    return "Kullanıcı bu sunucuda bulunamadı.";
   }
 
   if (targetMember.id === interaction.user.id) {
-    return "Kendi uzerinde bu islemi yapamazsin.";
+    return "Kendi üzerinde bu işlemi yapamazsın.";
   }
 
   if (targetMember.id === interaction.client.user.id) {
-    return "Bot uzerinde bu islemi yapamam.";
+    return "Bot üzerinde bu işlemi yapamam.";
   }
 
   return null;
@@ -40,7 +41,7 @@ function assertActorCanAffect(interaction, targetMember, config) {
   }
 
   if (targetMember.roles.highest.position >= interaction.member.roles.highest.position) {
-    return "Kendi rolunle ayni seviyedeki veya ustundeki kullaniciya islem yapamazsin.";
+    return "Kendi rolünle aynı seviyedeki veya üstündeki kullanıcıya işlem yapamazsın.";
   }
 
   return null;
@@ -50,20 +51,20 @@ async function punishLimitExceeded(interaction, config, action, limit) {
   const removed = await stripAuthority(
     interaction.member,
     config,
-    `Gunluk ${action} limiti asildi`
+    `Günlük ${action} limiti aşıldı`
   );
 
   await logAction(interaction.client, config, {
     color: 0xff4757,
-    title: "Limit asimi - yetki alindi",
+    title: "Limit aşımı - yetki alındı",
     content: config.ownerNotifyId ? `<@${config.ownerNotifyId}>` : undefined,
     fields: [
       { name: "Yetkili", value: memberLabel(interaction.member), inline: false },
-      { name: "Islem", value: action, inline: true },
+      { name: "İşlem", value: action, inline: true },
       { name: "Limit", value: String(limit), inline: true },
       {
-        name: "Alinan roller",
-        value: removed.length ? removed.map((roleId) => `<@&${roleId}>`).join(", ") : "Alinabilecek yetki rolu yoktu.",
+        name: "Alınan roller",
+        value: removed.length ? removed.map((roleId) => `<@&${roleId}>`).join(", ") : "Alınabilecek yetki rolü yoktu.",
         inline: false
       }
     ]
@@ -72,7 +73,7 @@ async function punishLimitExceeded(interaction, config, action, limit) {
 
 function checkDailyQuota(storage, guildId, userId, action, limit) {
   if (limit === Infinity) {
-    return { allowed: true, used: 0, remaining: "sinirsiz", dayKey: todayKey() };
+    return { allowed: true, used: 0, remaining: "sınırsız", dayKey: todayKey() };
   }
 
   if (limit === null) {
@@ -91,7 +92,7 @@ function checkDailyQuota(storage, guildId, userId, action, limit) {
 }
 
 function incrementQuota(storage, guildId, userId, action, quota) {
-  if (quota.remaining === "sinirsiz") {
+  if (quota.remaining === "sınırsız") {
     return null;
   }
 
@@ -125,12 +126,12 @@ async function handleBan(interaction, storage, config) {
 
   if (!quota.allowed) {
     await punishLimitExceeded(interaction, config, "ban", limit);
-    await interaction.reply({ content: "Gunluk ban limitini astigin icin yetkilerin alindi.", ephemeral: true });
+    await interaction.reply({ content: "Günlük ban limitini aştığın için yetkilerin alındı.", ephemeral: true });
     return true;
   }
 
   if (targetMember && !targetMember.bannable) {
-    await interaction.reply({ content: "Bu kullanici bot tarafindan banlanamiyor. Rol hiyerarsisini kontrol et.", ephemeral: true });
+    await interaction.reply({ content: "Bu kullanıcı bot tarafından banlanamıyor. Rol hiyerarşisini kontrol et.", ephemeral: true });
     return true;
   }
 
@@ -147,11 +148,11 @@ async function handleBan(interaction, storage, config) {
       { name: "Yetkili", value: memberLabel(interaction.member), inline: false },
       { name: "Oyuncu", value: memberLabel(targetUser), inline: false },
       { name: "Sebep", value: reason, inline: false },
-      { name: "Kalan hak", value: quota.remaining === "sinirsiz" ? "Sinirsiz" : String(quota.remaining - 1), inline: true }
+      { name: "Kalan hak", value: quota.remaining === "sınırsız" ? "Sınırsız" : String(quota.remaining - 1), inline: true }
     ]
   });
 
-  await interaction.reply({ content: `${targetUser.tag} banlandi.`, ephemeral: true });
+  await interaction.reply({ content: `${targetUser.tag} banlandı.`, ephemeral: true });
   return true;
 }
 
@@ -182,12 +183,12 @@ async function handleKick(interaction, storage, config) {
 
   if (!quota.allowed) {
     await punishLimitExceeded(interaction, config, "kick", limit);
-    await interaction.reply({ content: "Gunluk kick limitini astigin icin yetkilerin alindi.", ephemeral: true });
+    await interaction.reply({ content: "Günlük kick limitini aştığın için yetkilerin alındı.", ephemeral: true });
     return true;
   }
 
   if (!targetMember.kickable) {
-    await interaction.reply({ content: "Bu kullanici bot tarafindan kicklenemiyor. Rol hiyerarsisini kontrol et.", ephemeral: true });
+    await interaction.reply({ content: "Bu kullanıcı bot tarafından kicklenemiyor. Rol hiyerarşisini kontrol et.", ephemeral: true });
     return true;
   }
 
@@ -201,7 +202,7 @@ async function handleKick(interaction, storage, config) {
       { name: "Yetkili", value: memberLabel(interaction.member), inline: false },
       { name: "Oyuncu", value: memberLabel(targetUser), inline: false },
       { name: "Sebep", value: reason, inline: false },
-      { name: "Kalan hak", value: quota.remaining === "sinirsiz" ? "Sinirsiz" : String(quota.remaining - 1), inline: true }
+      { name: "Kalan hak", value: quota.remaining === "sınırsız" ? "Sınırsız" : String(quota.remaining - 1), inline: true }
     ]
   });
 
@@ -223,7 +224,7 @@ async function handleMute(interaction, storage, config) {
   }
 
   if (!durationMs) {
-    await interaction.reply({ content: "Sure formati gecersiz. Ornek: 10m, 2h, 1d", ephemeral: true });
+    await interaction.reply({ content: "Süre formatı geçersiz. Örnek: 10m, 2h, 1d", ephemeral: true });
     return true;
   }
 
@@ -239,7 +240,7 @@ async function handleMute(interaction, storage, config) {
   }
 
   if (!targetMember.moderatable) {
-    await interaction.reply({ content: "Bu kullanici bot tarafindan susturulamiyor. Rol hiyerarsisini kontrol et.", ephemeral: true });
+    await interaction.reply({ content: "Bu kullanıcı bot tarafından susturulamıyor. Rol hiyerarşisini kontrol et.", ephemeral: true });
     return true;
   }
 
@@ -252,7 +253,7 @@ async function handleMute(interaction, storage, config) {
     fields: [
       { name: "Yetkili", value: memberLabel(interaction.member), inline: false },
       { name: "Oyuncu", value: memberLabel(targetMember), inline: false },
-      { name: "Sure", value: formatDuration(durationMs), inline: true },
+      { name: "Süre", value: formatDuration(durationMs), inline: true },
       { name: "Sebep", value: reason, inline: false }
     ]
   });
@@ -268,7 +269,7 @@ async function handleUnmute(interaction, storage, config) {
   const targetError = assertMemberTarget(interaction, targetMember);
 
   if (!canMute(interaction.member, config)) {
-    await interaction.reply({ content: "Susturma kaldirma yetkin yok.", ephemeral: true });
+    await interaction.reply({ content: "Susturma kaldırma yetkin yok.", ephemeral: true });
     return true;
   }
 
@@ -287,7 +288,7 @@ async function handleUnmute(interaction, storage, config) {
 
   await logAction(interaction.client, config, {
     color: 0x00b894,
-    title: "Susturma kaldirildi",
+    title: "Susturma kaldırıldı",
     fields: [
       { name: "Yetkili", value: memberLabel(interaction.member), inline: false },
       { name: "Oyuncu", value: memberLabel(targetMember), inline: false },
@@ -295,7 +296,7 @@ async function handleUnmute(interaction, storage, config) {
     ]
   });
 
-  await interaction.reply({ content: `${targetUser.tag} susturmasi kaldirildi.`, ephemeral: true });
+  await interaction.reply({ content: `${targetUser.tag} susturması kaldırıldı.`, ephemeral: true });
   return true;
 }
 
@@ -318,7 +319,7 @@ async function handleRoleChange(interaction, config, action) {
   }
 
   if (!roleBelowBot(interaction.guild, role)) {
-    await interaction.reply({ content: "Botun rolu bu rolun ustunde olmadigi icin islem yapamam.", ephemeral: true });
+    await interaction.reply({ content: "Botun rolü bu rolün üstünde olmadığı için işlem yapamam.", ephemeral: true });
     return true;
   }
 
@@ -334,7 +335,7 @@ async function handleRoleChange(interaction, config, action) {
     await targetMember.roles.remove(role, `${interaction.user.tag}: ${reason}`);
   }
 
-  const title = action === "add" ? "Rol verildi" : "Rol alindi";
+  const title = action === "add" ? "Rol verildi" : "Rol alındı";
   await logAction(interaction.client, config, {
     color: action === "add" ? 0x00b894 : 0xffb020,
     title,
@@ -348,7 +349,7 @@ async function handleRoleChange(interaction, config, action) {
   });
 
   await interaction.reply({
-    content: `${targetUser.tag} icin ${role.name} rolu ${action === "add" ? "verildi" : "alindi"}.`,
+    content: `${targetUser.tag} için ${role.name} rolü ${action === "add" ? "verildi" : "alındı"}.`,
     ephemeral: true
   });
   return true;
@@ -368,7 +369,7 @@ async function handleCharacterApproval(interaction, config, type) {
 
   await logAction(interaction.client, config, {
     color: 0x2f80ed,
-    title: type === "change" ? "Karakter degisim onayi" : "Karakter onayi",
+    title: type === "change" ? "Karakter değişim onayı" : "Karakter onayı",
     fields: [
       { name: "Yetkili", value: memberLabel(interaction.member), inline: false },
       { name: "Oyuncu", value: memberLabel(targetUser), inline: false },
@@ -376,14 +377,14 @@ async function handleCharacterApproval(interaction, config, type) {
         name: "Karakter",
         value: type === "change"
           ? `${oldCharacter || "Eski girilmedi"} -> ${newCharacter || "Yeni girilmedi"}`
-          : (character || "Karakter adi girilmedi"),
+          : (character || "Karakter adı girilmedi"),
         inline: false
       },
       { name: "Not", value: note, inline: false }
     ]
   });
 
-  await interaction.reply({ content: `${targetUser.tag} icin karakter islemi loglandi.`, ephemeral: true });
+  await interaction.reply({ content: `${targetUser.tag} için karakter işlemi loglandı.`, ephemeral: true });
   return true;
 }
 
@@ -395,9 +396,9 @@ async function handleLimitStatus(interaction, storage, config) {
 
   await interaction.reply({
     content: [
-      `Gun: ${dayKey}`,
-      `Ban: ${record.ban || 0}/${banLimit === Infinity ? "sinirsiz" : banLimit || 0}`,
-      `Kick: ${record.kick || 0}/${kickLimit === Infinity ? "sinirsiz" : kickLimit || 0}`,
+      `Gün: ${dayKey}`,
+      `Ban: ${record.ban || 0}/${banLimit === Infinity ? "sınırsız" : banLimit || 0}`,
+      `Kick: ${record.kick || 0}/${kickLimit === Infinity ? "sınırsız" : kickLimit || 0}`,
       `Mute: ${record.mute || 0}`
     ].join("\n"),
     ephemeral: true
@@ -407,19 +408,21 @@ async function handleLimitStatus(interaction, storage, config) {
 
 async function handleVoiceStatus(interaction, config) {
   if (!canUseVoiceReview(interaction.member, config)) {
-    await interaction.reply({ content: "Ses kayit/arsiv durumunu gorme yetkin yok.", ephemeral: true });
+    await interaction.reply({ content: "Ses kayıt/arşiv durumunu görme yetkin yok.", ephemeral: true });
     return true;
   }
 
   const recordingText = config.voice.recordingEnabled
-    ? "Kayit modu acik"
-    : "Surekli ses kaydi kapali. Izinli/kayit bildirimi olan tasarimla acilmali.";
+    ? "Sürekli kayıt modu açık"
+    : "Sürekli ses kaydı kapalı. `/kayit-al` komutu ile isteğe bağlı kayıt alınır.";
 
   await interaction.reply({
     content: [
-      `Ses kanali: <#${config.voice.channelId}>`,
+      `Ses kanalı: <#${config.voice.channelId}>`,
       `Durum: Bot kanalda bekler.`,
-      `Kayit: ${recordingText}`
+      `Mikrofon: ${config.voice.selfMute ? "kapalı" : "açık"}`,
+      `Kulaklık: ${config.voice.selfDeaf ? "kapalı" : "açık"}`,
+      `Kayıt: ${recordingText}`
     ].join("\n"),
     ephemeral: true
   });
@@ -429,8 +432,8 @@ async function handleVoiceStatus(interaction, config) {
 function buildHelpEmbed(config) {
   return new EmbedBuilder()
     .setColor(0x111827)
-    .setTitle("Creep Roleplay GuardBot Yardim")
-    .setDescription("Yetki sistemi komutla calisir; kritik rol ve moderasyon islemleri log kanalina yazilir.")
+    .setTitle("Creep Roleplay GuardBot Yardım")
+    .setDescription("Yetki sistemi komutla çalışır; kritik rol ve moderasyon işlemleri log kanalına yazılır.")
     .addFields(
       {
         name: "Moderasyon",
@@ -442,14 +445,14 @@ function buildHelpEmbed(config) {
       },
       {
         name: "Sistem",
-        value: "`/durum-yenile`, `/ticket-panel`, `/uyari-sorgu`, `/uyari-sifirla`, `/ses-durum`"
+        value: "`/durum-yenile`, `/ticket-panel`, `/uyari-sorgu`, `/uyari-sifirla`, `/ses-durum`, `/kayit-al`"
       },
       {
-        name: "Log kanallari",
-        value: `Moderasyon: <#${config.logs.mainChannelId}>\nOyun ici admin: <#${config.logs.gameAdminChannelId}>`
+        name: "Log kanalları",
+        value: `Moderasyon: <#${config.logs.mainChannelId}>\nOyun içi admin: <#${config.logs.gameAdminChannelId}>`
       }
     )
-    .setFooter({ text: "Komutsuz rol verme yakalanir ve yetki alma sistemi devreye girer." });
+    .setFooter({ text: "Komutsuz rol verme yakalanır ve yetki alma sistemi devreye girer." });
 }
 
 async function handleModerationCommand(interaction, storage, config) {
@@ -474,6 +477,12 @@ async function handleModerationCommand(interaction, storage, config) {
       return handleLimitStatus(interaction, storage, config);
     case "ses-durum":
       return handleVoiceStatus(interaction, config);
+    case "kayit-al":
+      if (!canUseVoiceReview(interaction.member, config)) {
+        await interaction.reply({ content: "Ses kaydı alma yetkin yok.", ephemeral: true });
+        return true;
+      }
+      return startVoiceRecording(interaction, config, interaction.options.getString("sure"));
     case "yardim":
       await interaction.reply({ embeds: [buildHelpEmbed(config)], ephemeral: true });
       return true;

@@ -78,7 +78,7 @@ function roleBelowBot(guild, role) {
 
 function getRolePolicy(member, targetRole, action, config) {
   if (!member || !targetRole) {
-    return { allowed: false, reason: "Uye veya rol bulunamadi." };
+    return { allowed: false, reason: "Üye veya rol bulunamadı." };
   }
 
   if (isDiscordAdmin(member, config)) {
@@ -91,30 +91,30 @@ function getRolePolicy(member, targetRole, action, config) {
 
   if (hasRole(member, config.roles.specialRoleManager)) {
     if (action === "add" && targetRole.id === config.roles.basePlayer) {
-      return { allowed: true, reason: "Ozel rol yetkilisi" };
+      return { allowed: true, reason: "Özel rol yetkilisi" };
     }
 
     if (action === "remove" && targetRole.id === config.roles.specialRemovable) {
-      return { allowed: true, reason: "Ozel rol alma yetkilisi" };
+      return { allowed: true, reason: "Özel rol alma yetkilisi" };
     }
   }
 
   if (hasRole(member, config.roles.roleManager) || hasRole(member, config.roles.illegalManager)) {
     if (isProtectedRole(targetRole.id, config)) {
-      return { allowed: false, reason: "Bu rol korumali listede." };
+      return { allowed: false, reason: "Bu rol korumalı listede." };
     }
 
     if (!roleBelowMember(member, targetRole)) {
-      return { allowed: false, reason: "Kendi rolunun ustundeki veya ayni seviyedeki rol verilemez/alinamaz." };
+      return { allowed: false, reason: "Kendi rolünün üstündeki veya aynı seviyedeki rol verilemez/alınamaz." };
     }
 
     return {
       allowed: true,
-      reason: hasRole(member, config.roles.illegalManager) ? "Illegal sorumlusu" : "Rol yoneticisi"
+      reason: hasRole(member, config.roles.illegalManager) ? "İllegal sorumlusu" : "Rol yöneticisi"
     };
   }
 
-  return { allowed: false, reason: "Bu rol icin yetkin yok." };
+  return { allowed: false, reason: "Bu rol için yetkin yok." };
 }
 
 function getAuthorityRoleIds(config) {

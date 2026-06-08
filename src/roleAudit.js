@@ -58,20 +58,20 @@ async function handleUnauthorizedRoleAdd(oldMember, newMember, config) {
   const removed = await stripAuthority(
     executorMember,
     config,
-    `Komutsuz rol verme yakalandi: ${newMember.user.tag}`
+    `Komutsuz rol verme yakalandı: ${newMember.user.tag}`
   );
 
   await logAction(newMember.client, config, {
     color: 0xff4757,
-    title: "Komutsuz rol verme yakalandi",
+    title: "Komutsuz rol verme yakalandı",
     content: config.ownerNotifyId ? `<@${config.ownerNotifyId}>` : undefined,
     fields: [
       { name: "Rol veren", value: memberLabel(executorMember), inline: false },
       { name: "Rol verilen", value: memberLabel(newMember), inline: false },
       { name: "Eklenen roller", value: addedRoles.map((role) => `<@&${role.id}>`).join(", "), inline: false },
       {
-        name: "Alinan yetki rolleri",
-        value: removed.length ? removed.map((roleId) => `<@&${roleId}>`).join(", ") : "Alinabilecek yetki rolu yoktu.",
+        name: "Alınan yetki rolleri",
+        value: removed.length ? removed.map((roleId) => `<@&${roleId}>`).join(", ") : "Alınabilecek yetki rolü yoktu.",
         inline: false
       }
     ]

@@ -10,7 +10,7 @@ function readBody(request, maxBytes = 1024 * 1024) {
     request.on("data", (chunk) => {
       body += chunk;
       if (body.length > maxBytes) {
-        reject(new Error("Body cok buyuk."));
+        reject(new Error("Body çok büyük."));
         request.destroy();
       }
     });
@@ -61,7 +61,7 @@ async function handleAdminLog(client, config, payload) {
   await logAction(client, config, {
     channelId: config.logs.gameAdminChannelId,
     color: 0x8e44ad,
-    title: "Oyun ici admin log",
+    title: "Oyun içi admin log",
     fields: [
       { name: "Admin", value: `<@${member.id}> (${payload.playerName || member.user.tag})`, inline: false },
       { name: "Aksiyon", value: String(payload.action || "unknown"), inline: true },
@@ -77,7 +77,7 @@ async function handleAdminLog(client, config, payload) {
 
 function startAdminLogServer(client, config) {
   if (!config.adminLog.enabled) {
-    console.log("[admin-log] kapali.");
+    console.log("[admin-log] kapalı.");
     return null;
   }
 

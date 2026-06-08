@@ -18,6 +18,7 @@ for (const channelId of config.status.channelIds) {
   requireSnowflake("STATUS_CHANNEL_IDS", channelId);
 }
 
+requireSnowflake("STATUS_NOTIFY_ROLE_ID", config.status.notifyRoleId);
 requireSnowflake("PROFANITY_RULE_ROLE_ID", config.moderation.ruleRoleId);
 requireSnowflake("WARNING_ROLE_1_ID", config.moderation.warningRoleIds[1]);
 requireSnowflake("WARNING_ROLE_2_ID", config.moderation.warningRoleIds[2]);

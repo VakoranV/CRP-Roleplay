@@ -14,13 +14,13 @@ function buildTicketPanel(config) {
   const embed = new EmbedBuilder()
     .setColor(0x2f80ed)
     .setTitle("Creep Roleplay Ticket")
-    .setDescription("Destek, sikayet veya oyuncu bildirimi icin ticket ac.")
+    .setDescription("Destek, şikayet veya oyuncu bildirimi için ticket aç.")
     .setFooter({ text: "Creep Roleplay GuardBot" });
 
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(OPEN_TICKET_ID)
-      .setLabel("Ticket Ac")
+      .setLabel("Ticket Aç")
       .setStyle(ButtonStyle.Primary)
   );
 
@@ -64,7 +64,7 @@ async function sendOrUpdateTicketPanel(client, storage, config, guild) {
   const channel = await client.channels.fetch(config.ticket.channelId).catch(() => null);
 
   if (!channel || !channel.isTextBased()) {
-    throw new Error("Ticket kanali bulunamadi veya yazilabilir degil.");
+    throw new Error("Ticket kanalı bulunamadı veya yazılabilir değil.");
   }
 
   const panel = buildTicketPanel(config);
@@ -98,7 +98,7 @@ async function createTicketThread(channel, interaction) {
       type: ChannelType.PrivateThread,
       invitable: false,
       autoArchiveDuration: 1440,
-      reason: `Ticket acan: ${interaction.user.tag}`
+      reason: `Ticket açan: ${interaction.user.tag}`
     });
   } catch {
     const starter = await channel.send({
@@ -109,7 +109,7 @@ async function createTicketThread(channel, interaction) {
     return starter.startThread({
       name: ticketName(interaction.user),
       autoArchiveDuration: 1440,
-      reason: `Ticket acan: ${interaction.user.tag}`
+      reason: `Ticket açan: ${interaction.user.tag}`
     });
   }
 }
@@ -121,7 +121,7 @@ async function handleTicketButton(interaction, storage, config) {
 
   if (interaction.customId === OPEN_TICKET_ID) {
     if (interaction.channelId !== config.ticket.channelId) {
-      await interaction.reply({ content: "Ticket sadece ayarli ticket kanalindan acilir.", ephemeral: true });
+      await interaction.reply({ content: "Ticket sadece ayarlı ticket kanalından açılır.", ephemeral: true });
       return true;
     }
 
@@ -131,7 +131,7 @@ async function handleTicketButton(interaction, storage, config) {
     );
 
     if (existing && !existing.archived) {
-      await interaction.reply({ content: `Acik ticketin var: <#${existing.id}>`, ephemeral: true });
+      await interaction.reply({ content: `Açık ticketin var: <#${existing.id}>`, ephemeral: true });
       return true;
     }
 
@@ -140,23 +140,23 @@ async function handleTicketButton(interaction, storage, config) {
     storage.setTicket(interaction.guild.id, interaction.user.id, thread.id);
 
     await thread.send({
-      content: `<@${interaction.user.id}> ticket acildi. Yetkililer birazdan ilgilenecek.`,
+      content: `<@${interaction.user.id}> ticket açıldı. Yetkililer birazdan ilgilenecek.`,
       components: [buildCloseButton()],
       allowedMentions: { users: [interaction.user.id] }
     });
 
-    await interaction.reply({ content: `Ticket acildi: <#${thread.id}>`, ephemeral: true });
+    await interaction.reply({ content: `Ticket açıldı: <#${thread.id}>`, ephemeral: true });
     return true;
   }
 
   if (interaction.customId === CLOSE_TICKET_ID) {
     if (!canManageTickets(interaction.member, config)) {
-      await interaction.reply({ content: "Ticket kapatmak icin yetkin yok.", ephemeral: true });
+      await interaction.reply({ content: "Ticket kapatmak için yetkin yok.", ephemeral: true });
       return true;
     }
 
-    await interaction.reply({ content: "Ticket kapatiliyor.", ephemeral: true });
-    await interaction.channel.send("Ticket kapatildi.").catch(() => null);
+    await interaction.reply({ content: "Ticket kapatılıyor.", ephemeral: true });
+    await interaction.channel.send("Ticket kapatıldı.").catch(() => null);
     await interaction.channel.setLocked(true).catch(() => null);
     await interaction.channel.setArchived(true).catch(() => null);
     return true;

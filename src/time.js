@@ -40,7 +40,7 @@ function parseDuration(input) {
 
 function formatDuration(ms) {
   if (ms % (24 * 60 * 60 * 1000) === 0) {
-    return `${ms / (24 * 60 * 60 * 1000)} gun`;
+    return `${ms / (24 * 60 * 60 * 1000)} gün`;
   }
 
   if (ms % (60 * 60 * 1000) === 0) {

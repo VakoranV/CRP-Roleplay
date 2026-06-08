@@ -15,7 +15,7 @@ async function connectVoice(client, config) {
 
   const channel = await client.channels.fetch(config.voice.channelId).catch(() => null);
   if (!channel || !channel.isVoiceBased() || !channel.guild) {
-    throw new Error("Ses kanali bulunamadi veya voice kanali degil.");
+    throw new Error("Ses kanalı bulunamadı veya voice kanalı değil.");
   }
 
   const existing = getVoiceConnection(channel.guild.id);
@@ -28,8 +28,8 @@ async function connectVoice(client, config) {
     channelId: channel.id,
     guildId: channel.guild.id,
     adapterCreator: channel.guild.voiceAdapterCreator,
-    selfDeaf: true,
-    selfMute: true
+    selfDeaf: config.voice.selfDeaf,
+    selfMute: config.voice.selfMute
   });
 
   connection.on(VoiceConnectionStatus.Disconnected, () => {
@@ -41,7 +41,7 @@ async function connectVoice(client, config) {
   });
 
   await entersState(connection, VoiceConnectionStatus.Ready, 20000);
-  console.log(`[voice] ${channel.name} kanalina girildi.`);
+  console.log(`[voice] ${channel.name} kanalına girildi.`);
   return connection;
 }
 
@@ -53,7 +53,7 @@ function scheduleReconnect(client, config) {
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     connectVoice(client, config).catch((error) => {
-      console.error(`[voice] yeniden baglanti basarisiz: ${error.message}`);
+      console.error(`[voice] yeniden bağlantı başarısız: ${error.message}`);
       scheduleReconnect(client, config);
     });
   }, 15000);

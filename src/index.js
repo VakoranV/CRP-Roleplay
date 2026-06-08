@@ -38,7 +38,7 @@ let statusTimer = null;
 
 async function updateStatusNow(reason = "manual") {
   const result = await upsertStatusMessages(client, storage, config);
-  const onlineText = result.status.online ? "aktif" : "kapali";
+  const onlineText = result.status.online ? "aktif" : "kapalı";
   console.log(`[status] ${reason}: ${onlineText}, kanal=${result.results.length}`);
   return result;
 }
@@ -47,11 +47,11 @@ async function ensureTicketPanelOnStartup() {
   const channel = await client.channels.fetch(config.ticket.channelId).catch(() => null);
 
   if (!channel?.guild) {
-    throw new Error("Ticket kanali bulunamadi.");
+    throw new Error("Ticket kanalı bulunamadı.");
   }
 
   const message = await sendOrUpdateTicketPanel(client, storage, config, channel.guild);
-  console.log(`[ticket] panel hazir: ${message.id}`);
+  console.log(`[ticket] panel hazır: ${message.id}`);
 }
 
 async function handleSlashCommand(interaction) {
@@ -68,14 +68,14 @@ async function handleSlashCommand(interaction) {
     await interaction.deferReply({ ephemeral: true });
     const result = await updateStatusNow("slash");
     const okCount = result.results.filter((item) => item.ok).length;
-    await interaction.editReply(`Durum guncellendi. Basarili kanal: ${okCount}/${result.results.length}`);
+    await interaction.editReply(`Durum güncellendi. Başarılı kanal: ${okCount}/${result.results.length}`);
     return true;
   }
 
   if (interaction.commandName === "ticket-panel") {
     await interaction.deferReply({ ephemeral: true });
     const message = await sendOrUpdateTicketPanel(client, storage, config, interaction.guild);
-    await interaction.editReply(`Ticket paneli hazir: <#${config.ticket.channelId}> / mesaj ${message.id}`);
+    await interaction.editReply(`Ticket paneli hazır: <#${config.ticket.channelId}> / mesaj ${message.id}`);
     return true;
   }
 
@@ -98,7 +98,7 @@ async function handleSlashCommand(interaction) {
     }
 
     storage.resetUser(interaction.guild.id, user.id);
-    await interaction.reply({ content: `${user.tag} icin uyari kaydi sifirlandi.`, ephemeral: true });
+    await interaction.reply({ content: `${user.tag} için uyarı kaydı sıfırlandı.`, ephemeral: true });
     return true;
   }
 
@@ -116,32 +116,32 @@ client.once(Events.ClientReady, async () => {
     const commandResult = await registerCommands(client, config);
     console.log(`[commands] ${commandResult}`);
   } catch (error) {
-    console.error(`[commands] Komut kaydi basarisiz: ${error.message}`);
+    console.error(`[commands] Komut kaydı başarısız: ${error.message}`);
   }
 
   try {
     await updateStatusNow("startup");
   } catch (error) {
-    console.error(`[status] Ilk guncelleme basarisiz: ${error.message}`);
+    console.error(`[status] İlk güncelleme başarısız: ${error.message}`);
   }
 
   try {
     await ensureTicketPanelOnStartup();
   } catch (error) {
-    console.error(`[ticket] Panel kurulumu basarisiz: ${error.message}`);
+    console.error(`[ticket] Panel kurulumu başarısız: ${error.message}`);
   }
 
   try {
     await connectVoice(client, config);
   } catch (error) {
-    console.error(`[voice] Ilk baglanti basarisiz: ${error.message}`);
+    console.error(`[voice] İlk bağlantı başarısız: ${error.message}`);
   }
 
   startAdminLogServer(client, config);
 
   statusTimer = setInterval(() => {
     updateStatusNow("interval").catch((error) => {
-      console.error(`[status] Guncelleme hatasi: ${error.message}`);
+      console.error(`[status] Güncelleme hatası: ${error.message}`);
     });
   }, config.status.updateMs);
 });
@@ -164,7 +164,7 @@ client.on(Events.InteractionCreate, (interaction) => {
     .then((handled) => handled || handleSlashCommand(interaction))
     .catch(async (error) => {
       console.error(`[interaction] ${error.message}`);
-      const payload = { content: "Islem sirasinda hata oldu.", ephemeral: true };
+      const payload = { content: "İşlem sırasında hata oldu.", ephemeral: true };
 
       if (interaction.deferred || interaction.replied) {
         await interaction.editReply(payload).catch(() => null);

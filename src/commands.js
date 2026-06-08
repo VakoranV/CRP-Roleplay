@@ -7,14 +7,14 @@ function getCommandData() {
   return [
     new SlashCommandBuilder()
       .setName("yardim")
-      .setDescription("GuardBot komutlarini ve yetki duzenini gosterir."),
+      .setDescription("GuardBot komutlarını ve yetki düzenini gösterir."),
     new SlashCommandBuilder()
       .setName("ban")
-      .setDescription("Limitine gore bir kullaniciyi banlar.")
+      .setDescription("Limitine göre bir kullanıcıyı banlar.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
-          .setDescription("Banlanacak kullanici")
+          .setDescription("Banlanacak kullanıcı")
           .setRequired(true)
       )
       .addStringOption((option) =>
@@ -25,11 +25,11 @@ function getCommandData() {
       ),
     new SlashCommandBuilder()
       .setName("kick")
-      .setDescription("Limitine gore bir kullaniciyi sunucudan atar.")
+      .setDescription("Limitine göre bir kullanıcıyı sunucudan atar.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
-          .setDescription("Kicklenecek kullanici")
+          .setDescription("Kicklenecek kullanıcı")
           .setRequired(true)
       )
       .addStringOption((option) =>
@@ -40,17 +40,17 @@ function getCommandData() {
       ),
     new SlashCommandBuilder()
       .setName("sustur")
-      .setDescription("Bir kullaniciyi sureli susturur. Ornek sure: 10m, 2h, 1d")
+      .setDescription("Bir kullanıcıyı süreli susturur. Örnek süre: 10m, 2h, 1d")
       .addUserOption((option) =>
         option
           .setName("kullanici")
-          .setDescription("Susturulacak kullanici")
+          .setDescription("Susturulacak kullanıcı")
           .setRequired(true)
       )
       .addStringOption((option) =>
         option
           .setName("sure")
-          .setDescription("Sure: 10m, 2h, 1d")
+          .setDescription("Süre: 10m, 2h, 1d")
           .setRequired(true)
       )
       .addStringOption((option) =>
@@ -61,11 +61,11 @@ function getCommandData() {
       ),
     new SlashCommandBuilder()
       .setName("susturma-kaldir")
-      .setDescription("Bir kullanicinin susturmasini kaldirir.")
+      .setDescription("Bir kullanıcının susturmasını kaldırır.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
-          .setDescription("Susturmasi kaldirilacak kullanici")
+          .setDescription("Susturması kaldırılacak kullanıcı")
           .setRequired(true)
       )
       .addStringOption((option) =>
@@ -76,11 +76,11 @@ function getCommandData() {
       ),
     new SlashCommandBuilder()
       .setName("rol-ver")
-      .setDescription("Yetki politikasina gore rol verir ve loglar.")
+      .setDescription("Yetki politikasına göre rol verir ve loglar.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
-          .setDescription("Rol verilecek kullanici")
+          .setDescription("Rol verilecek kullanıcı")
           .setRequired(true)
       )
       .addRoleOption((option) =>
@@ -97,11 +97,11 @@ function getCommandData() {
       ),
     new SlashCommandBuilder()
       .setName("rol-al")
-      .setDescription("Yetki politikasina gore rol alir ve loglar.")
+      .setDescription("Yetki politikasına göre rol alır ve loglar.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
-          .setDescription("Rol alinacak kullanici")
+          .setDescription("Rol alınacak kullanıcı")
           .setRequired(true)
       )
       .addRoleOption((option) =>
@@ -139,11 +139,11 @@ function getCommandData() {
       ),
     new SlashCommandBuilder()
       .setName("karakter-degisim")
-      .setDescription("Oyun ici karakter degisimini onaylar ve loglar.")
+      .setDescription("Oyun içi karakter değişimini onaylar ve loglar.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
-          .setDescription("Karakter degisimi yapacak oyuncu")
+          .setDescription("Karakter değişimi yapacak oyuncu")
           .setRequired(true)
       )
       .addStringOption((option) =>
@@ -166,21 +166,30 @@ function getCommandData() {
       ),
     new SlashCommandBuilder()
       .setName("limit-durum")
-      .setDescription("Bugunku ban/kick/mute kullanimini gosterir."),
+      .setDescription("Bugünkü ban/kick/mute kullanımını gösterir."),
     new SlashCommandBuilder()
       .setName("ses-durum")
-      .setDescription("Botun ses kanali ve kayit modu durumunu gosterir."),
+      .setDescription("Botun ses kanalı ve kayıt modu durumunu gösterir."),
+    new SlashCommandBuilder()
+      .setName("kayit-al")
+      .setDescription("Ses kanalında isteğe bağlı kayıt başlatır. En fazla 10 dakika.")
+      .addStringOption((option) =>
+        option
+          .setName("sure")
+          .setDescription("Süre: 1m, 5m, 10m. Boş bırakılırsa 10m.")
+          .setRequired(false)
+      ),
     new SlashCommandBuilder()
       .setName("durum-yenile")
-      .setDescription("FiveM durum mesajlarini hemen gunceller.")
+      .setDescription("FiveM durum mesajlarını hemen günceller.")
       .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
     new SlashCommandBuilder()
       .setName("ticket-panel")
-      .setDescription("Ticket kanalina panel mesajini kurar veya gunceller.")
+      .setDescription("Ticket kanalına panel mesajını kurar veya günceller.")
       .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
     new SlashCommandBuilder()
       .setName("uyari-sorgu")
-      .setDescription("Bir oyuncunun uyari kaydini gosterir.")
+      .setDescription("Bir oyuncunun uyarı kaydını gösterir.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
@@ -190,7 +199,7 @@ function getCommandData() {
       .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
     new SlashCommandBuilder()
       .setName("uyari-sifirla")
-      .setDescription("Bir oyuncunun uyari kaydini ve uyari rollerini sifirlar.")
+      .setDescription("Bir oyuncunun uyarı kaydını ve uyarı rollerini sıfırlar.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
@@ -207,7 +216,7 @@ async function registerCommands(client, config) {
   if (config.guildId) {
     const guild = await client.guilds.fetch(config.guildId);
     await guild.commands.set(commands);
-    return `Sunucu komutlari kaydedildi: ${guild.name}`;
+    return `Sunucu komutları kaydedildi: ${guild.name}`;
   }
 
   await client.application.commands.set(commands);

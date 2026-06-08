@@ -43,7 +43,7 @@ async function fetchFiveMStatus(config) {
   if (!baseUrl && !config.fivem.statusUrl) {
     return {
       online: false,
-      reason: "FiveM endpoint ayarlanmadi."
+      reason: "FiveM endpoint ayarlanmadı."
     };
   }
 
@@ -66,7 +66,7 @@ async function fetchFiveMStatus(config) {
   } catch (error) {
     return {
       online: false,
-      reason: error.name === "AbortError" ? "Sunucu zaman asimina dustu." : error.message,
+      reason: error.name === "AbortError" ? "Sunucu zaman aşımına düştü." : error.message,
       checkedAt: new Date()
     };
   }
@@ -77,7 +77,7 @@ function buildStatusPayload(config, status) {
   const maxClients = Number(status.dynamic?.sv_maxclients || status.dynamic?.vars?.sv_maxclients || 0);
   const hostname = status.dynamic?.hostname || config.status.title;
   const color = status.online ? 0x3bd674 : 0xff4757;
-  const title = status.online ? "Sunucu Aktif!" : "Sunucu Kapali!";
+  const title = status.online ? "Sunucu Aktif!" : "Sunucu Kapalı!";
   const emoji = status.online ? "🟢" : "🔴";
 
   const embed = new EmbedBuilder()
@@ -91,12 +91,12 @@ function buildStatusPayload(config, status) {
   if (status.online) {
     embed.addFields(
       {
-        name: "Oyuncu",
+        name: "Oyuncu Sayısı",
         value: maxClients > 0 ? `${clients}/${maxClients}` : String(clients),
         inline: true
       },
       {
-        name: "Sunucu",
+        name: "Sunucu Adı",
         value: String(hostname).slice(0, 1024),
         inline: true
       }
@@ -104,7 +104,7 @@ function buildStatusPayload(config, status) {
   } else {
     embed.addFields({
       name: "Durum",
-      value: `Baglanti yok${status.reason ? `: ${status.reason}` : ""}`.slice(0, 1024),
+      value: `Bağlantı yok${status.reason ? `: ${status.reason}` : ""}`.slice(0, 1024),
       inline: false
     });
   }
@@ -125,20 +125,47 @@ async function fetchTextChannel(client, channelId) {
   return channel;
 }
 
+function buildStatusChangePayload(config, status) {
+  const title = status.online ? "Sunucu yeniden aktif!" : "Sunucu kapandı!";
+  const color = status.online ? 0x3bd674 : 0xff4757;
+  const description = status.online
+    ? `Creep Roleplay tekrar aktif. \`${config.fivem.connect}\``
+    : "Creep Roleplay şu anda kapalı görünüyor. Durum değişince tekrar bildireceğim.";
+
+  const embed = new EmbedBuilder()
+    .setColor(color)
+    .setTitle(status.online ? "🟢 Sunucu Aktif!" : "🔴 Sunucu Kapalı!")
+    .setDescription(description)
+    .setTimestamp(status.checkedAt || new Date())
+    .setFooter({ text: "Creep Roleplay GuardBot" });
+
+  if (config.status.bannerUrl) {
+    embed.setImage(config.status.bannerUrl);
+  }
+
+  return {
+    content: `<@&${config.status.notifyRoleId}> ${title}`,
+    embeds: [embed],
+    allowedMentions: { roles: [config.status.notifyRoleId] }
+  };
+}
+
 async function upsertStatusMessages(client, storage, config) {
   const status = await fetchFiveMStatus(config);
   const payload = buildStatusPayload(config, status);
   const results = [];
+  const channels = [];
 
   for (const channelId of config.status.channelIds) {
     const channel = await fetchTextChannel(client, channelId);
 
     if (!channel) {
-      results.push({ channelId, ok: false, reason: "Kanal bulunamadi veya yazilabilir degil." });
+      results.push({ channelId, ok: false, reason: "Kanal bulunamadı veya yazılabilir değil." });
       continue;
     }
 
     const guildId = channel.guild?.id || "global";
+    channels.push({ channel, guildId, channelId });
     const savedMessageId = storage.getStatusMessage(guildId, channelId);
     let message = null;
 
@@ -156,7 +183,29 @@ async function upsertStatusMessages(client, storage, config) {
     results.push({ channelId, ok: true, messageId: message.id, online: status.online });
   }
 
+  const guildIds = Array.from(new Set(channels.map((item) => item.guildId)));
+  for (const guildId of guildIds) {
+    const previous = storage.getStatusState(guildId);
+    const changed = previous && previous.online !== status.online;
+
+    if (changed) {
+      const notification = buildStatusChangePayload(config, status);
+      const guildChannels = channels.filter((item) => item.guildId === guildId);
+
+      for (const item of guildChannels) {
+        await item.channel.send(notification).catch((error) => {
+          results.push({ channelId: item.channelId, ok: false, reason: `Bildirim gönderilemedi: ${error.message}` });
+        });
+      }
+    }
+
+    storage.setStatusState(guildId, {
+      online: status.online,
+      checkedAt: new Date().toISOString()
+    });
+  }
+
   return { status, results };
 }
 
-module.exports = { fetchFiveMStatus, buildStatusPayload, upsertStatusMessages };
+module.exports = { fetchFiveMStatus, buildStatusChangePayload, buildStatusPayload, upsertStatusMessages };
