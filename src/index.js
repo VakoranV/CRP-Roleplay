@@ -3,6 +3,7 @@ const {
   Client,
   Events,
   GatewayIntentBits,
+  MessageFlags,
   Partials
 } = require("discord.js");
 const packageJson = require("../package.json");
@@ -65,7 +66,7 @@ async function handleSlashCommand(interaction) {
   }
 
   if (interaction.commandName === "durum-yenile") {
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const result = await updateStatusNow("slash");
     const okCount = result.results.filter((item) => item.ok).length;
     await interaction.editReply(`Durum güncellendi. Başarılı kanal: ${okCount}/${result.results.length}`);
@@ -73,7 +74,7 @@ async function handleSlashCommand(interaction) {
   }
 
   if (interaction.commandName === "ticket-panel") {
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const message = await sendOrUpdateTicketPanel(client, storage, config, interaction.guild);
     await interaction.editReply(`Ticket paneli hazır: <#${config.ticket.channelId}> / mesaj ${message.id}`);
     return true;
@@ -84,7 +85,7 @@ async function handleSlashCommand(interaction) {
     const record = storage.getUser(interaction.guild.id, user.id);
     await interaction.reply({
       content: `**${user.tag}**\n\`\`\`\n${formatWarningRecord(record)}\n\`\`\``,
-      ephemeral: true
+      flags: MessageFlags.Ephemeral
     });
     return true;
   }
@@ -98,7 +99,7 @@ async function handleSlashCommand(interaction) {
     }
 
     storage.resetUser(interaction.guild.id, user.id);
-    await interaction.reply({ content: `${user.tag} için uyarı kaydı sıfırlandı.`, ephemeral: true });
+    await interaction.reply({ content: `${user.tag} için uyarı kaydı sıfırlandı.`, flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -164,12 +165,12 @@ client.on(Events.InteractionCreate, (interaction) => {
     .then((handled) => handled || handleSlashCommand(interaction))
     .catch(async (error) => {
       console.error(`[interaction] ${error.message}`);
-      const payload = { content: "İşlem sırasında hata oldu.", ephemeral: true };
+      const payload = { content: "İşlem sırasında hata oldu." };
 
       if (interaction.deferred || interaction.replied) {
         await interaction.editReply(payload).catch(() => null);
       } else {
-        await interaction.reply(payload).catch(() => null);
+        await interaction.reply({ ...payload, flags: MessageFlags.Ephemeral }).catch(() => null);
       }
     });
 });

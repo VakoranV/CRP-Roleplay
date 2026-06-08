@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { pipeline } = require("node:stream/promises");
 const { EndBehaviorType, getVoiceConnection } = require("@discordjs/voice");
+const { MessageFlags } = require("discord.js");
 const prism = require("prism-media");
 const { formatDuration, parseDuration } = require("./time");
 
@@ -53,7 +54,7 @@ function getAttachableFiles(files) {
 
 async function startVoiceRecording(interaction, config, durationInput) {
   if (activeRecordings.has(interaction.guildId)) {
-    await interaction.reply({ content: "Bu sunucuda zaten aktif bir ses kaydı var.", ephemeral: true });
+    await interaction.reply({ content: "Bu sunucuda zaten aktif bir ses kaydı var.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -61,20 +62,20 @@ async function startVoiceRecording(interaction, config, durationInput) {
   if (!durationMs || durationMs > config.voice.recordingMaxMs) {
     await interaction.reply({
       content: `Süre geçersiz. En fazla ${formatDuration(config.voice.recordingMaxMs)} kayıt alabilirsin. Örnek: 5m`,
-      ephemeral: true
+      flags: MessageFlags.Ephemeral
     });
     return true;
   }
 
   const connection = getVoiceConnection(interaction.guildId);
   if (!connection) {
-    await interaction.reply({ content: "Bot şu anda ses kanalına bağlı değil.", ephemeral: true });
+    await interaction.reply({ content: "Bot şu anda ses kanalına bağlı değil.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
   const voiceChannel = interaction.guild.members.me?.voice?.channel;
   if (!voiceChannel) {
-    await interaction.reply({ content: "Botun bağlı olduğu ses kanalı bulunamadı.", ephemeral: true });
+    await interaction.reply({ content: "Botun bağlı olduğu ses kanalı bulunamadı.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -134,7 +135,7 @@ async function startVoiceRecording(interaction, config, durationInput) {
 
   await interaction.reply({
     content: `Ses kaydı başladı. Kanal: <#${voiceChannel.id}> Süre: ${formatDuration(durationMs)}`,
-    ephemeral: true
+    flags: MessageFlags.Ephemeral
   });
 
   setTimeout(async () => {
@@ -156,7 +157,7 @@ async function startVoiceRecording(interaction, config, durationInput) {
     if (!savedFiles.length) {
       await interaction.followUp({
         content: "Ses kaydı bitti ama konuşma algılanmadı.",
-        ephemeral: true
+        flags: MessageFlags.Ephemeral
       }).catch(() => null);
       return;
     }
@@ -171,7 +172,7 @@ async function startVoiceRecording(interaction, config, durationInput) {
     await interaction.followUp({
       content,
       files: attachable,
-      ephemeral: true
+      flags: MessageFlags.Ephemeral
     }).catch(async () => {
       await interaction.channel?.send({
         content: `<@${interaction.user.id}> ses kaydı bitti fakat dosya gönderilemedi. VDS klasörü: \`C:\\bots\\CRP-Roleplay\\recordings\``,

@@ -4,6 +4,7 @@ const {
   ButtonStyle,
   ChannelType,
   EmbedBuilder,
+  MessageFlags,
   PermissionsBitField
 } = require("discord.js");
 
@@ -121,7 +122,7 @@ async function handleTicketButton(interaction, storage, config) {
 
   if (interaction.customId === OPEN_TICKET_ID) {
     if (interaction.channelId !== config.ticket.channelId) {
-      await interaction.reply({ content: "Ticket sadece ayarlı ticket kanalından açılır.", ephemeral: true });
+      await interaction.reply({ content: "Ticket sadece ayarlı ticket kanalından açılır.", flags: MessageFlags.Ephemeral });
       return true;
     }
 
@@ -131,7 +132,7 @@ async function handleTicketButton(interaction, storage, config) {
     );
 
     if (existing && !existing.archived) {
-      await interaction.reply({ content: `Açık ticketin var: <#${existing.id}>`, ephemeral: true });
+      await interaction.reply({ content: `Açık ticketin var: <#${existing.id}>`, flags: MessageFlags.Ephemeral });
       return true;
     }
 
@@ -145,17 +146,17 @@ async function handleTicketButton(interaction, storage, config) {
       allowedMentions: { users: [interaction.user.id] }
     });
 
-    await interaction.reply({ content: `Ticket açıldı: <#${thread.id}>`, ephemeral: true });
+    await interaction.reply({ content: `Ticket açıldı: <#${thread.id}>`, flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (interaction.customId === CLOSE_TICKET_ID) {
     if (!canManageTickets(interaction.member, config)) {
-      await interaction.reply({ content: "Ticket kapatmak için yetkin yok.", ephemeral: true });
+      await interaction.reply({ content: "Ticket kapatmak için yetkin yok.", flags: MessageFlags.Ephemeral });
       return true;
     }
 
-    await interaction.reply({ content: "Ticket kapatılıyor.", ephemeral: true });
+    await interaction.reply({ content: "Ticket kapatılıyor.", flags: MessageFlags.Ephemeral });
     await interaction.channel.send("Ticket kapatıldı.").catch(() => null);
     await interaction.channel.setLocked(true).catch(() => null);
     await interaction.channel.setArchived(true).catch(() => null);

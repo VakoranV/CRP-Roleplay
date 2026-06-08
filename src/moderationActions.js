@@ -1,4 +1,4 @@
-const { EmbedBuilder } = require("discord.js");
+const { EmbedBuilder, MessageFlags } = require("discord.js");
 const { logAction } = require("./logger");
 const {
   canApproveCharacter,
@@ -106,13 +106,13 @@ async function handleBan(interaction, storage, config) {
   const targetError = targetMember ? assertMemberTarget(interaction, targetMember) : null;
 
   if (targetError) {
-    await interaction.reply({ content: targetError, ephemeral: true });
+    await interaction.reply({ content: targetError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
   const hierarchyError = targetMember ? assertActorCanAffect(interaction, targetMember, config) : null;
   if (hierarchyError) {
-    await interaction.reply({ content: hierarchyError, ephemeral: true });
+    await interaction.reply({ content: hierarchyError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -120,18 +120,18 @@ async function handleBan(interaction, storage, config) {
   const quota = checkDailyQuota(storage, interaction.guild.id, interaction.user.id, "ban", limit);
 
   if (quota.noPermission) {
-    await interaction.reply({ content: "Ban yetkin yok.", ephemeral: true });
+    await interaction.reply({ content: "Ban yetkin yok.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (!quota.allowed) {
     await punishLimitExceeded(interaction, config, "ban", limit);
-    await interaction.reply({ content: "Günlük ban limitini aştığın için yetkilerin alındı.", ephemeral: true });
+    await interaction.reply({ content: "Günlük ban limitini aştığın için yetkilerin alındı.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (targetMember && !targetMember.bannable) {
-    await interaction.reply({ content: "Bu kullanıcı bot tarafından banlanamıyor. Rol hiyerarşisini kontrol et.", ephemeral: true });
+    await interaction.reply({ content: "Bu kullanıcı bot tarafından banlanamıyor. Rol hiyerarşisini kontrol et.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -152,7 +152,7 @@ async function handleBan(interaction, storage, config) {
     ]
   });
 
-  await interaction.reply({ content: `${targetUser.tag} banlandı.`, ephemeral: true });
+  await interaction.reply({ content: `${targetUser.tag} banlandı.`, flags: MessageFlags.Ephemeral });
   return true;
 }
 
@@ -163,13 +163,13 @@ async function handleKick(interaction, storage, config) {
   const targetError = assertMemberTarget(interaction, targetMember);
 
   if (targetError) {
-    await interaction.reply({ content: targetError, ephemeral: true });
+    await interaction.reply({ content: targetError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
   const hierarchyError = assertActorCanAffect(interaction, targetMember, config);
   if (hierarchyError) {
-    await interaction.reply({ content: hierarchyError, ephemeral: true });
+    await interaction.reply({ content: hierarchyError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -177,18 +177,18 @@ async function handleKick(interaction, storage, config) {
   const quota = checkDailyQuota(storage, interaction.guild.id, interaction.user.id, "kick", limit);
 
   if (quota.noPermission) {
-    await interaction.reply({ content: "Kick yetkin yok.", ephemeral: true });
+    await interaction.reply({ content: "Kick yetkin yok.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (!quota.allowed) {
     await punishLimitExceeded(interaction, config, "kick", limit);
-    await interaction.reply({ content: "Günlük kick limitini aştığın için yetkilerin alındı.", ephemeral: true });
+    await interaction.reply({ content: "Günlük kick limitini aştığın için yetkilerin alındı.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (!targetMember.kickable) {
-    await interaction.reply({ content: "Bu kullanıcı bot tarafından kicklenemiyor. Rol hiyerarşisini kontrol et.", ephemeral: true });
+    await interaction.reply({ content: "Bu kullanıcı bot tarafından kicklenemiyor. Rol hiyerarşisini kontrol et.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -206,7 +206,7 @@ async function handleKick(interaction, storage, config) {
     ]
   });
 
-  await interaction.reply({ content: `${targetUser.tag} kicklendi.`, ephemeral: true });
+  await interaction.reply({ content: `${targetUser.tag} kicklendi.`, flags: MessageFlags.Ephemeral });
   return true;
 }
 
@@ -219,28 +219,28 @@ async function handleMute(interaction, storage, config) {
   const targetError = assertMemberTarget(interaction, targetMember);
 
   if (!canMute(interaction.member, config)) {
-    await interaction.reply({ content: "Susturma yetkin yok.", ephemeral: true });
+    await interaction.reply({ content: "Susturma yetkin yok.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (!durationMs) {
-    await interaction.reply({ content: "Süre formatı geçersiz. Örnek: 10m, 2h, 1d", ephemeral: true });
+    await interaction.reply({ content: "Süre formatı geçersiz. Örnek: 10m, 2h, 1d", flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (targetError) {
-    await interaction.reply({ content: targetError, ephemeral: true });
+    await interaction.reply({ content: targetError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
   const hierarchyError = assertActorCanAffect(interaction, targetMember, config);
   if (hierarchyError) {
-    await interaction.reply({ content: hierarchyError, ephemeral: true });
+    await interaction.reply({ content: hierarchyError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (!targetMember.moderatable) {
-    await interaction.reply({ content: "Bu kullanıcı bot tarafından susturulamıyor. Rol hiyerarşisini kontrol et.", ephemeral: true });
+    await interaction.reply({ content: "Bu kullanıcı bot tarafından susturulamıyor. Rol hiyerarşisini kontrol et.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -258,7 +258,7 @@ async function handleMute(interaction, storage, config) {
     ]
   });
 
-  await interaction.reply({ content: `${targetUser.tag} ${formatDuration(durationMs)} susturuldu.`, ephemeral: true });
+  await interaction.reply({ content: `${targetUser.tag} ${formatDuration(durationMs)} susturuldu.`, flags: MessageFlags.Ephemeral });
   return true;
 }
 
@@ -269,18 +269,18 @@ async function handleUnmute(interaction, storage, config) {
   const targetError = assertMemberTarget(interaction, targetMember);
 
   if (!canMute(interaction.member, config)) {
-    await interaction.reply({ content: "Susturma kaldırma yetkin yok.", ephemeral: true });
+    await interaction.reply({ content: "Susturma kaldırma yetkin yok.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (targetError) {
-    await interaction.reply({ content: targetError, ephemeral: true });
+    await interaction.reply({ content: targetError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
   const hierarchyError = assertActorCanAffect(interaction, targetMember, config);
   if (hierarchyError) {
-    await interaction.reply({ content: hierarchyError, ephemeral: true });
+    await interaction.reply({ content: hierarchyError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -296,7 +296,7 @@ async function handleUnmute(interaction, storage, config) {
     ]
   });
 
-  await interaction.reply({ content: `${targetUser.tag} susturması kaldırıldı.`, ephemeral: true });
+  await interaction.reply({ content: `${targetUser.tag} susturması kaldırıldı.`, flags: MessageFlags.Ephemeral });
   return true;
 }
 
@@ -308,24 +308,24 @@ async function handleRoleChange(interaction, config, action) {
   const targetError = assertMemberTarget(interaction, targetMember);
 
   if (targetError) {
-    await interaction.reply({ content: targetError, ephemeral: true });
+    await interaction.reply({ content: targetError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
   const hierarchyError = assertActorCanAffect(interaction, targetMember, config);
   if (hierarchyError) {
-    await interaction.reply({ content: hierarchyError, ephemeral: true });
+    await interaction.reply({ content: hierarchyError, flags: MessageFlags.Ephemeral });
     return true;
   }
 
   if (!roleBelowBot(interaction.guild, role)) {
-    await interaction.reply({ content: "Botun rolü bu rolün üstünde olmadığı için işlem yapamam.", ephemeral: true });
+    await interaction.reply({ content: "Botun rolü bu rolün üstünde olmadığı için işlem yapamam.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
   const policy = getRolePolicy(interaction.member, role, action, config);
   if (!policy.allowed) {
-    await interaction.reply({ content: policy.reason, ephemeral: true });
+    await interaction.reply({ content: policy.reason, flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -350,14 +350,14 @@ async function handleRoleChange(interaction, config, action) {
 
   await interaction.reply({
     content: `${targetUser.tag} için ${role.name} rolü ${action === "add" ? "verildi" : "alındı"}.`,
-    ephemeral: true
+    flags: MessageFlags.Ephemeral
   });
   return true;
 }
 
 async function handleCharacterApproval(interaction, config, type) {
   if (!canApproveCharacter(interaction.member, config)) {
-    await interaction.reply({ content: "Karakter onay yetkin yok.", ephemeral: true });
+    await interaction.reply({ content: "Karakter onay yetkin yok.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -384,7 +384,7 @@ async function handleCharacterApproval(interaction, config, type) {
     ]
   });
 
-  await interaction.reply({ content: `${targetUser.tag} için karakter işlemi loglandı.`, ephemeral: true });
+  await interaction.reply({ content: `${targetUser.tag} için karakter işlemi loglandı.`, flags: MessageFlags.Ephemeral });
   return true;
 }
 
@@ -401,14 +401,14 @@ async function handleLimitStatus(interaction, storage, config) {
       `Kick: ${record.kick || 0}/${kickLimit === Infinity ? "sınırsız" : kickLimit || 0}`,
       `Mute: ${record.mute || 0}`
     ].join("\n"),
-    ephemeral: true
+    flags: MessageFlags.Ephemeral
   });
   return true;
 }
 
 async function handleVoiceStatus(interaction, config) {
   if (!canUseVoiceReview(interaction.member, config)) {
-    await interaction.reply({ content: "Ses kayıt/arşiv durumunu görme yetkin yok.", ephemeral: true });
+    await interaction.reply({ content: "Ses kayıt/arşiv durumunu görme yetkin yok.", flags: MessageFlags.Ephemeral });
     return true;
   }
 
@@ -424,7 +424,7 @@ async function handleVoiceStatus(interaction, config) {
       `Kulaklık: ${config.voice.selfDeaf ? "kapalı" : "açık"}`,
       `Kayıt: ${recordingText}`
     ].join("\n"),
-    ephemeral: true
+    flags: MessageFlags.Ephemeral
   });
   return true;
 }
@@ -479,12 +479,12 @@ async function handleModerationCommand(interaction, storage, config) {
       return handleVoiceStatus(interaction, config);
     case "kayit-al":
       if (!canUseVoiceReview(interaction.member, config)) {
-        await interaction.reply({ content: "Ses kaydı alma yetkin yok.", ephemeral: true });
+        await interaction.reply({ content: "Ses kaydı alma yetkin yok.", flags: MessageFlags.Ephemeral });
         return true;
       }
       return startVoiceRecording(interaction, config, interaction.options.getString("sure"));
     case "yardim":
-      await interaction.reply({ embeds: [buildHelpEmbed(config)], ephemeral: true });
+      await interaction.reply({ embeds: [buildHelpEmbed(config)], flags: MessageFlags.Ephemeral });
       return true;
     default:
       return false;
