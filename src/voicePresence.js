@@ -40,9 +40,26 @@ async function connectVoice(client, config) {
     scheduleReconnect(client, config);
   });
 
-  await entersState(connection, VoiceConnectionStatus.Ready, 20000);
+  try {
+    await entersState(connection, VoiceConnectionStatus.Ready, 30000);
+  } catch (error) {
+    connection.destroy();
+    connection = null;
+    scheduleReconnect(client, config);
+    throw error;
+  }
   console.log(`[voice] ${channel.name} kanalına girildi.`);
   return connection;
+}
+
+async function ensureVoiceConnection(client, config) {
+  try {
+    return await connectVoice(client, config);
+  } catch (error) {
+    console.error(`[voice] ilk bağlantı başarısız, tekrar denenecek: ${error.message}`);
+    scheduleReconnect(client, config);
+    return null;
+  }
 }
 
 function scheduleReconnect(client, config) {
@@ -71,4 +88,4 @@ function destroyVoice() {
   }
 }
 
-module.exports = { connectVoice, destroyVoice };
+module.exports = { connectVoice, destroyVoice, ensureVoiceConnection };
