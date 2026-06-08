@@ -6,12 +6,16 @@ const {
   Partials
 } = require("discord.js");
 const packageJson = require("../package.json");
+const { startAdminLogServer, stopAdminLogServer } = require("./adminLogServer");
 const { config } = require("./config");
 const { registerCommands } = require("./commands");
 const { JsonStorage } = require("./storage");
 const { formatWarningRecord, clearWarningRoles, handleModerationMessage } = require("./moderation");
+const { handleModerationCommand } = require("./moderationActions");
+const { handleUnauthorizedRoleAdd } = require("./roleAudit");
 const { handleTicketButton, sendOrUpdateTicketPanel } = require("./ticket");
 const { upsertStatusMessages } = require("./status");
+const { connectVoice, destroyVoice } = require("./voicePresence");
 
 if (!config.discordToken) {
   throw new Error("DISCORD_TOKEN eksik. .env dosyasini doldur.");
@@ -23,6 +27,8 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.GuildModeration,
+    GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.MessageContent
   ],
   partials: [Partials.Channel]
@@ -51,6 +57,11 @@ async function ensureTicketPanelOnStartup() {
 async function handleSlashCommand(interaction) {
   if (!interaction.isChatInputCommand() || !interaction.guild) {
     return false;
+  }
+
+  const moderationHandled = await handleModerationCommand(interaction, storage, config);
+  if (moderationHandled) {
+    return true;
   }
 
   if (interaction.commandName === "durum-yenile") {
@@ -120,6 +131,14 @@ client.once(Events.ClientReady, async () => {
     console.error(`[ticket] Panel kurulumu basarisiz: ${error.message}`);
   }
 
+  try {
+    await connectVoice(client, config);
+  } catch (error) {
+    console.error(`[voice] Ilk baglanti basarisiz: ${error.message}`);
+  }
+
+  startAdminLogServer(client, config);
+
   statusTimer = setInterval(() => {
     updateStatusNow("interval").catch((error) => {
       console.error(`[status] Guncelleme hatasi: ${error.message}`);
@@ -130,6 +149,12 @@ client.once(Events.ClientReady, async () => {
 client.on(Events.MessageCreate, (message) => {
   handleModerationMessage(message, storage, config).catch((error) => {
     console.error(`[moderation] ${error.message}`);
+  });
+});
+
+client.on(Events.GuildMemberUpdate, (oldMember, newMember) => {
+  handleUnauthorizedRoleAdd(oldMember, newMember, config).catch((error) => {
+    console.error(`[role-audit] ${error.message}`);
   });
 });
 
@@ -154,6 +179,8 @@ process.on("SIGINT", () => {
     clearInterval(statusTimer);
   }
 
+  destroyVoice();
+  stopAdminLogServer();
   client.destroy();
   process.exit(0);
 });

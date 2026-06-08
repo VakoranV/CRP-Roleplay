@@ -23,6 +23,24 @@ requireSnowflake("WARNING_ROLE_1_ID", config.moderation.warningRoleIds[1]);
 requireSnowflake("WARNING_ROLE_2_ID", config.moderation.warningRoleIds[2]);
 requireSnowflake("WARNING_ROLE_3_ID", config.moderation.warningRoleIds[3]);
 requireSnowflake("TICKET_CHANNEL_ID", config.ticket.channelId);
+requireSnowflake("OWNER_NOTIFY_ID", config.ownerNotifyId);
+requireSnowflake("MAIN_LOG_CHANNEL_ID", config.logs.mainChannelId);
+requireSnowflake("GAME_ADMIN_LOG_CHANNEL_ID", config.logs.gameAdminChannelId);
+requireSnowflake("VOICE_CHANNEL_ID", config.voice.channelId);
+
+for (const [name, roleId] of Object.entries(config.roles)) {
+  if (Array.isArray(roleId)) {
+    for (const item of roleId) {
+      requireSnowflake(`${name}[]`, item);
+    }
+  } else {
+    requireSnowflake(name, roleId);
+  }
+}
+
+for (const roleId of config.voice.reviewRoleIds) {
+  requireSnowflake("VOICE_REVIEW_ROLE_IDS", roleId);
+}
 
 if (!config.fivem.host && !config.fivem.statusUrl) {
   warnings.push("FIVEM_HOST veya FIVEM_STATUS_URL bos. Durum mesaji kapali gorunebilir.");
@@ -34,6 +52,14 @@ if (!config.fivem.connect || config.fivem.connect.includes("BURAYA")) {
 
 if (config.status.updateMs < 60000) {
   warnings.push("STATUS_UPDATE_SECONDS 60 altinda. Discord rate limit icin 60 onerilir.");
+}
+
+if (config.adminLog.enabled && config.adminLog.secret === "degistir-beni") {
+  warnings.push("FIVEM_LOG_SECRET varsayilan degerde. VDS ve FiveM server.cfg icin ozel bir gizli anahtar gir.");
+}
+
+if (config.voice.recordingEnabled) {
+  warnings.push("VOICE_RECORDING_ENABLED acik gorunuyor. Bu surum surekli ses arsivi kaydetmez; izinli kayit tasarimi gerekir.");
 }
 
 for (const warning of warnings) {

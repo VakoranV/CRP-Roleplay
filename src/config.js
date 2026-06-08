@@ -24,6 +24,11 @@ function parsePort(value) {
   return Number.isInteger(port) && port > 0 ? port : 30120;
 }
 
+function parsePositiveInt(value, fallback) {
+  const number = Number(value || fallback);
+  return Number.isInteger(number) && number > 0 ? number : fallback;
+}
+
 function cleanText(value, fallback = "") {
   const text = String(value || "").trim();
   return text || fallback;
@@ -34,11 +39,22 @@ const defaultStatusChannelIds = [
   "1512423949437243462"
 ];
 
+const ownerNotifyId = cleanText(process.env.OWNER_NOTIFY_ID, "905510931709165639");
+const ownerIds = Array.from(new Set([...parseCsv(process.env.OWNER_IDS), ownerNotifyId].filter(Boolean)));
+const protectedRoleIds = parseCsv(process.env.PROTECTED_ROLE_IDS).length
+  ? parseCsv(process.env.PROTECTED_ROLE_IDS)
+  : ["1512414646550794290", "1512432903777157130"];
+
 const config = {
   discordToken: cleanText(process.env.DISCORD_TOKEN),
   guildId: cleanText(process.env.GUILD_ID),
-  ownerIds: parseCsv(process.env.OWNER_IDS),
+  ownerIds,
+  ownerNotifyId,
   storagePath: path.join(__dirname, "..", "data", "state.json"),
+  logs: {
+    mainChannelId: cleanText(process.env.MAIN_LOG_CHANNEL_ID, "1512775914797142247"),
+    gameAdminChannelId: cleanText(process.env.GAME_ADMIN_LOG_CHANNEL_ID, "1513543120585756732")
+  },
   status: {
     channelIds: parseCsv(process.env.STATUS_CHANNEL_IDS).length
       ? parseCsv(process.env.STATUS_CHANNEL_IDS)
@@ -61,6 +77,35 @@ const config = {
       2: cleanText(process.env.WARNING_ROLE_2_ID, "1513121179450343545"),
       3: cleanText(process.env.WARNING_ROLE_3_ID, "1513121184601084095")
     }
+  },
+  roles: {
+    basePlayer: cleanText(process.env.PROFANITY_RULE_ROLE_ID, "1512415466436432003"),
+    staff: cleanText(process.env.STAFF_ROLE_ID, "1512443972159803524"),
+    whitelistManager: cleanText(process.env.WHITELIST_MANAGER_ROLE_ID, "1513117878185099334"),
+    characterApprover: cleanText(process.env.CHARACTER_APPROVER_ROLE_ID, "1512444156922822696"),
+    illegalManager: cleanText(process.env.ILLEGAL_MANAGER_ROLE_ID, "1513121413941432360"),
+    unlimitedBan: cleanText(process.env.UNLIMITED_BAN_ROLE_ID, "1513117879963353239"),
+    gameAdmin: cleanText(process.env.GAME_ADMIN_ROLE_ID, "1512428916134907995"),
+    limitedMod: cleanText(process.env.LIMITED_MOD_ROLE_ID, "1512429014973943928"),
+    muteMod: cleanText(process.env.MUTE_MOD_ROLE_ID, "1512429189637345480"),
+    specialRoleManager: cleanText(process.env.SPECIAL_ROLE_MANAGER_ROLE_ID, "1512429409666207813"),
+    roleManager: cleanText(process.env.ROLE_MANAGER_ROLE_ID, "1512429620430110780"),
+    dailyBan3: cleanText(process.env.DAILY_BAN_3_ROLE_ID, "1512432472749637752"),
+    dailyKick3: cleanText(process.env.DAILY_KICK_3_ROLE_ID, "1512432536385748992"),
+    specialRemovable: cleanText(process.env.SPECIAL_REMOVABLE_ROLE_ID, "1512414646550794290"),
+    protectedRoleIds
+  },
+  adminLog: {
+    enabled: cleanText(process.env.FIVEM_LOG_ENABLED, "true").toLowerCase() !== "false",
+    port: parsePositiveInt(process.env.FIVEM_LOG_PORT, 3117),
+    secret: cleanText(process.env.FIVEM_LOG_SECRET, "degistir-beni")
+  },
+  voice: {
+    channelId: cleanText(process.env.VOICE_CHANNEL_ID, "1512465438976639247"),
+    reviewRoleIds: parseCsv(process.env.VOICE_REVIEW_ROLE_IDS).length
+      ? parseCsv(process.env.VOICE_REVIEW_ROLE_IDS)
+      : ["1512427745508855960", "1512427476909818007", "1512427393933901845"],
+    recordingEnabled: cleanText(process.env.VOICE_RECORDING_ENABLED, "false").toLowerCase() === "true"
   },
   ticket: {
     channelId: cleanText(process.env.TICKET_CHANNEL_ID, "1513523938947239936")

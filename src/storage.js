@@ -20,7 +20,8 @@ class JsonStorage {
         statusMessages: parsed.statusMessages || {},
         ticketPanels: parsed.ticketPanels || {},
         tickets: parsed.tickets || {},
-        users: parsed.users || {}
+        users: parsed.users || {},
+        dailyActions: parsed.dailyActions || {}
       };
     } catch (error) {
       console.warn(`[storage] state okunamadi, temiz baslatiliyor: ${error.message}`);
@@ -33,7 +34,8 @@ class JsonStorage {
       statusMessages: {},
       ticketPanels: {},
       tickets: {},
-      users: {}
+      users: {},
+      dailyActions: {}
     };
   }
 
@@ -106,6 +108,30 @@ class JsonStorage {
   resetUser(guildId, userId) {
     delete this.getGuildBucket("users", guildId)[userId];
     this.save();
+  }
+
+  getDailyAction(guildId, dayKey, userId) {
+    const guildActions = this.getGuildBucket("dailyActions", guildId);
+    if (!guildActions[dayKey]) {
+      guildActions[dayKey] = {};
+    }
+
+    if (!guildActions[dayKey][userId]) {
+      guildActions[dayKey][userId] = {
+        ban: 0,
+        kick: 0,
+        mute: 0
+      };
+    }
+
+    return guildActions[dayKey][userId];
+  }
+
+  incrementDailyAction(guildId, dayKey, userId, action) {
+    const record = this.getDailyAction(guildId, dayKey, userId);
+    record[action] = Number(record[action] || 0) + 1;
+    this.save();
+    return record;
   }
 }
 
