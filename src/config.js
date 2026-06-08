@@ -19,6 +19,15 @@ function parseMsFromSeconds(value, fallbackSeconds) {
   return Math.max(30, seconds) * 1000;
 }
 
+function parseStatusUpdateMs(value) {
+  const seconds = Number(value || 600);
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return 600 * 1000;
+  }
+
+  return Math.max(600, seconds) * 1000;
+}
+
 function parsePort(value) {
   const port = Number(value || 30120);
   return Number.isInteger(port) && port > 0 ? port : 30120;
@@ -56,22 +65,19 @@ const config = {
     gameAdminChannelId: cleanText(process.env.GAME_ADMIN_LOG_CHANNEL_ID, "1513543120585756732")
   },
   bot: {
-    activityText: cleanText(process.env.BOT_ACTIVITY_TEXT, "discord.gg/creepespor | creepe-sports.com")
+    activityText: "Creep Roleplay"
   },
   status: {
     channelIds: parseCsv(process.env.STATUS_CHANNEL_IDS).length
       ? parseCsv(process.env.STATUS_CHANNEL_IDS)
       : defaultStatusChannelIds,
-    updateMs: parseMsFromSeconds(process.env.STATUS_UPDATE_SECONDS, 600),
+    updateMs: parseStatusUpdateMs(process.env.STATUS_UPDATE_SECONDS),
     title: cleanText(process.env.STATUS_TITLE, "Creep Roleplay"),
     bannerUrl: cleanText(
       process.env.STATUS_BANNER_URL,
       "https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-banner.png"
     ),
-    notifyRoleId: cleanText(process.env.STATUS_NOTIFY_ROLE_ID, "1512415466436432003"),
-    links: parseCsv(process.env.STATUS_LINKS).length
-      ? parseCsv(process.env.STATUS_LINKS)
-      : ["https://discord.gg/creepespor", "https://www.creepe-sports.com/"]
+    notifyRoleId: cleanText(process.env.STATUS_NOTIFY_ROLE_ID, "1512415466436432003")
   },
   fivem: {
     host: cleanText(process.env.FIVEM_HOST, "46.203.182.7"),

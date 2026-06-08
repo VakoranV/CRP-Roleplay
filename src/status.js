@@ -109,10 +109,6 @@ async function fetchFiveMStatus(config) {
   }
 }
 
-function buildLinksText(config) {
-  return config.status.links.length ? `\n${config.status.links.join("\n")}` : "";
-}
-
 function buildStatusPayload(config, status, options = {}) {
   const clients = Number(status.dynamic?.clients || status.players?.length || 0);
   const maxClients = Number(status.dynamic?.sv_maxclients || status.dynamic?.vars?.sv_maxclients || 0);
@@ -125,7 +121,7 @@ function buildStatusPayload(config, status, options = {}) {
     .setColor(color)
     .setAuthor({ name: config.status.title })
     .setTitle(`${emoji} ${title}`)
-    .setDescription(`\`\`\`\n${config.fivem.connect}\n\`\`\`${buildLinksText(config)}`)
+    .setDescription(`\`\`\`\n${config.fivem.connect}\n\`\`\``)
     .setTimestamp(status.checkedAt || new Date())
     .setFooter({ text: "Creep Roleplay GuardBot" });
 
@@ -168,8 +164,8 @@ function buildStatusChangePayload(config, status, options = {}) {
   const title = status.online ? "Sunucu yeniden aktif!" : "Sunucu kapandı!";
   const color = status.online ? 0x3bd674 : 0xff4757;
   const description = status.online
-    ? `Creep Roleplay tekrar aktif. \`${config.fivem.connect}\`${buildLinksText(config)}`
-    : `Creep Roleplay şu anda kapalı görünüyor. Durum değişince tekrar bildireceğim.${buildLinksText(config)}`;
+    ? `Creep Roleplay tekrar aktif. \`${config.fivem.connect}\``
+    : "Creep Roleplay şu anda kapalı görünüyor. Durum değişince tekrar bildireceğim.";
 
   const embed = new EmbedBuilder()
     .setColor(color)
