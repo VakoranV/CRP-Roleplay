@@ -1,0 +1,27 @@
+{
+  "name": "creep-roleplay-guardbot",
+  "version": "0.1.0",
+  "description": "Creep Roleplay Discord guard, FiveM status, moderation, and ticket bot.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node scripts/check.js",
+    "doctor": "node scripts/doctor.js",
+    "pm2:start": "pm2 start src/index.js --name creep-roleplay-guardbot --update-env",
+    "pm2:restart": "pm2 restart creep-roleplay-guardbot --update-env",
+    "pm2:logs": "pm2 logs creep-roleplay-guardbot"
+  },
+  "keywords": [
+    "discord",
+    "fivem",
+    "moderation",
+    "ticket"
+  ],
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "discord.js": "^14.18.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {}
+}
