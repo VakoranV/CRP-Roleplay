@@ -93,6 +93,7 @@ Komutsuz manuel rol verme yakalanırsa veren kişinin yetki rolleri alınır, `9
 ## Sunucu Durumu
 
 Status mesajında Creep Roleplay görseli kullanılır. Bot her dakika ana mesajı günceller; sunucu durumu online'dan offline'a veya offline'dan online'a değişirse `1512415466436432003` rolünü etiketleyerek ayrıca bilgilendirme mesajı atar.
+Status mesajının altında `https://discord.gg/creepespor` ve `https://www.creepe-sports.com/` linkleri görünür.
 
 ## Oyun Ici Admin Log
 

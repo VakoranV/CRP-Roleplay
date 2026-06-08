@@ -65,7 +65,10 @@ const config = {
       process.env.STATUS_BANNER_URL,
       "https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-banner.png"
     ),
-    notifyRoleId: cleanText(process.env.STATUS_NOTIFY_ROLE_ID, "1512415466436432003")
+    notifyRoleId: cleanText(process.env.STATUS_NOTIFY_ROLE_ID, "1512415466436432003"),
+    links: parseCsv(process.env.STATUS_LINKS).length
+      ? parseCsv(process.env.STATUS_LINKS)
+      : ["https://discord.gg/creepespor", "https://www.creepe-sports.com/"]
   },
   fivem: {
     host: cleanText(process.env.FIVEM_HOST, "46.203.182.7"),
