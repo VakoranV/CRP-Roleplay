@@ -44,8 +44,7 @@ function cleanText(value, fallback = "") {
 }
 
 const defaultStatusChannelIds = [
-  "1512781671135576266",
-  "1512423949437243462"
+  "1512781671135576266"
 ];
 
 const ownerNotifyId = cleanText(process.env.OWNER_NOTIFY_ID, "905510931709165639");

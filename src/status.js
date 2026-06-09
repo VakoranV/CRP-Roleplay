@@ -4,7 +4,6 @@ const { AttachmentBuilder, EmbedBuilder } = require("discord.js");
 
 const ASSET_DIR = path.join(__dirname, "..", "assets");
 const STATUS_BANNER_FILES = ["status-banner.gif", "status-banner.png"];
-const STATUS_LOGO_FILES = ["status-logo.gif", "status-logo.png"];
 const DISCORD_ATTACHMENT_LIMIT_BYTES = 7.5 * 1024 * 1024;
 const USE_LOCAL_STATUS_ATTACHMENTS = String(process.env.STATUS_ATTACH_LOCAL_ASSETS || "").toLowerCase() === "true";
 
@@ -26,7 +25,7 @@ function getLocalStatusAssets() {
 
   return {
     banner: findAsset(STATUS_BANNER_FILES),
-    logo: findAsset(STATUS_LOGO_FILES)
+    logo: null
   };
 }
 
@@ -47,17 +46,11 @@ function applyStatusMedia(embed, config, assets) {
   } else if (config.status.bannerUrl) {
     embed.setImage(config.status.bannerUrl);
   }
-
-  if (assets.logo) {
-    embed.setThumbnail(`attachment://${assets.logo.fileName}`);
-  } else if (config.status.logoUrl) {
-    embed.setThumbnail(config.status.logoUrl);
-  }
 }
 
 function attachAssetFiles(payload, assets, includeFiles) {
   const files = includeFiles ? buildAssetAttachments(assets) : [];
-  return files.length ? { ...payload, files } : payload;
+  return files.length ? { ...payload, files } : { ...payload, attachments: [] };
 }
 
 function buildBaseUrl(config) {
@@ -254,23 +247,6 @@ async function upsertStatusMessages(client, storage, config) {
 
   const guildIds = Array.from(new Set(channels.map((item) => item.guildId)));
   for (const guildId of guildIds) {
-    const previous = storage.getStatusState(guildId);
-    const changed = previous && previous.online !== status.online;
-
-    if (changed) {
-      const notification = buildStatusChangePayload(config, status, {
-        assets,
-        includeFiles: hasLocalAssets
-      });
-      const guildChannels = channels.filter((item) => item.guildId === guildId);
-
-      for (const item of guildChannels) {
-        await item.channel.send(notification).catch((error) => {
-          results.push({ channelId: item.channelId, ok: false, reason: `Bildirim gonderilemedi: ${error.message}` });
-        });
-      }
-    }
-
     storage.setStatusState(guildId, {
       online: status.online,
       checkedAt: new Date().toISOString()
