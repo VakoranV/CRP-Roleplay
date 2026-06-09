@@ -100,7 +100,7 @@ const config = {
   },
   roles: {
     autoJoinRole: cleanText(process.env.AUTO_JOIN_ROLE_ID, "1512414646550794290"),
-    basePlayer: cleanText(process.env.PROFANITY_RULE_ROLE_ID, "1512415466436432003"),
+    basePlayer: cleanText(process.env.WHITELIST_ROLE_ID, cleanText(process.env.PROFANITY_RULE_ROLE_ID, "1512415466436432003")),
     staff: cleanText(process.env.STAFF_ROLE_ID, "1512443972159803524"),
     whitelistManager: cleanText(process.env.WHITELIST_MANAGER_ROLE_ID, "1513117878185099334"),
     characterApprover: cleanText(process.env.CHARACTER_APPROVER_ROLE_ID, "1512444156922822696"),

@@ -117,6 +117,36 @@ function getCommandData() {
           .setRequired(false)
       ),
     new SlashCommandBuilder()
+      .setName("whitelist-ver")
+      .setDescription("Oyuncuya whitelist rol├╝ verir ve loglar.")
+      .addUserOption((option) =>
+        option
+          .setName("kullanici")
+          .setDescription("Whitelist verilecek kullan─▒c─▒")
+          .setRequired(true)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("sebep")
+          .setDescription("Whitelist verme sebebi")
+          .setRequired(false)
+      ),
+    new SlashCommandBuilder()
+      .setName("whitelist-al")
+      .setDescription("Oyuncudan whitelist rol├╝n├╝ al─▒r ve loglar.")
+      .addUserOption((option) =>
+        option
+          .setName("kullanici")
+          .setDescription("Whitelist al─▒nacak kullan─▒c─▒")
+          .setRequired(true)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("sebep")
+          .setDescription("Whitelist alma sebebi")
+          .setRequired(false)
+      ),
+    new SlashCommandBuilder()
       .setName("karakter-onay")
       .setDescription("Bir oyuncunun karakterini onaylar ve loglar.")
       .addUserOption((option) =>

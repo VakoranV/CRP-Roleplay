@@ -355,6 +355,65 @@ async function handleRoleChange(interaction, config, action) {
   return true;
 }
 
+async function handleWhitelistRole(interaction, config, action) {
+  const targetUser = interaction.options.getUser("kullanici", true);
+  const reason = interaction.options.getString("sebep") || "Whitelist islemi";
+  const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+  const targetError = assertMemberTarget(interaction, targetMember);
+
+  if (targetError) {
+    await interaction.reply({ content: targetError, flags: MessageFlags.Ephemeral });
+    return true;
+  }
+
+  const role = await interaction.guild.roles.fetch(config.roles.basePlayer).catch(() => null);
+  if (!role) {
+    await interaction.reply({ content: "Whitelist rolu bulunamadi. WHITELIST_ROLE_ID ayarini kontrol et.", flags: MessageFlags.Ephemeral });
+    return true;
+  }
+
+  const hierarchyError = assertActorCanAffect(interaction, targetMember, config);
+  if (hierarchyError) {
+    await interaction.reply({ content: hierarchyError, flags: MessageFlags.Ephemeral });
+    return true;
+  }
+
+  if (!roleBelowBot(interaction.guild, role)) {
+    await interaction.reply({ content: "Botun rolu whitelist rolunun ustunde olmadigi icin islem yapamam.", flags: MessageFlags.Ephemeral });
+    return true;
+  }
+
+  const policy = getRolePolicy(interaction.member, role, action, config);
+  if (!policy.allowed) {
+    await interaction.reply({ content: policy.reason, flags: MessageFlags.Ephemeral });
+    return true;
+  }
+
+  if (action === "add") {
+    await targetMember.roles.add(role, `${interaction.user.tag}: ${reason}`);
+  } else {
+    await targetMember.roles.remove(role, `${interaction.user.tag}: ${reason}`);
+  }
+
+  await logAction(interaction.client, config, {
+    color: action === "add" ? 0x00b894 : 0xffb020,
+    title: action === "add" ? "Whitelist verildi" : "Whitelist alindi",
+    fields: [
+      { name: "Yetkili", value: memberLabel(interaction.member), inline: false },
+      { name: "Oyuncu", value: memberLabel(targetMember), inline: false },
+      { name: "Rol", value: `<@&${role.id}>`, inline: true },
+      { name: "Yetki tipi", value: policy.reason, inline: true },
+      { name: "Sebep", value: reason, inline: false }
+    ]
+  });
+
+  await interaction.reply({
+    content: `${targetUser.tag} icin whitelist rolu ${action === "add" ? "verildi" : "alindi"}.`,
+    flags: MessageFlags.Ephemeral
+  });
+  return true;
+}
+
 async function handleCharacterApproval(interaction, config, type) {
   if (!canApproveCharacter(interaction.member, config)) {
     await interaction.reply({ content: "Karakter onay yetkin yok.", flags: MessageFlags.Ephemeral });
@@ -469,6 +528,10 @@ async function handleModerationCommand(interaction, storage, config) {
       return handleRoleChange(interaction, config, "add");
     case "rol-al":
       return handleRoleChange(interaction, config, "remove");
+    case "whitelist-ver":
+      return handleWhitelistRole(interaction, config, "add");
+    case "whitelist-al":
+      return handleWhitelistRole(interaction, config, "remove");
     case "karakter-onay":
       return handleCharacterApproval(interaction, config, "approve");
     case "karakter-degisim":
