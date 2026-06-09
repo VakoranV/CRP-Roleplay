@@ -6,6 +6,7 @@ const ASSET_DIR = path.join(__dirname, "..", "assets");
 const STATUS_BANNER_FILES = ["status-banner.gif", "status-banner.png"];
 const STATUS_LOGO_FILES = ["status-logo.gif", "status-logo.png"];
 const DISCORD_ATTACHMENT_LIMIT_BYTES = 7.5 * 1024 * 1024;
+const USE_LOCAL_STATUS_ATTACHMENTS = String(process.env.STATUS_ATTACH_LOCAL_ASSETS || "").toLowerCase() === "true";
 
 function findAsset(fileNames) {
   for (const fileName of fileNames) {
@@ -19,6 +20,10 @@ function findAsset(fileNames) {
 }
 
 function getLocalStatusAssets() {
+  if (!USE_LOCAL_STATUS_ATTACHMENTS) {
+    return { banner: null, logo: null };
+  }
+
   return {
     banner: findAsset(STATUS_BANNER_FILES),
     logo: findAsset(STATUS_LOGO_FILES)
@@ -45,6 +50,8 @@ function applyStatusMedia(embed, config, assets) {
 
   if (assets.logo) {
     embed.setThumbnail(`attachment://${assets.logo.fileName}`);
+  } else if (config.status.logoUrl) {
+    embed.setThumbnail(config.status.logoUrl);
   }
 }
 

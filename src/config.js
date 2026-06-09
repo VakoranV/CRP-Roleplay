@@ -81,6 +81,10 @@ const config = {
       process.env.STATUS_BANNER_URL,
       "https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-banner.gif"
     ),
+    logoUrl: cleanText(
+      process.env.STATUS_LOGO_URL,
+      "https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-logo.gif"
+    ),
     notifyRoleId: cleanText(process.env.STATUS_NOTIFY_ROLE_ID, "1512415466436432003")
   },
   fivem: {
