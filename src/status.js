@@ -2,39 +2,54 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { AttachmentBuilder, EmbedBuilder } = require("discord.js");
 
-const STATUS_BANNER_FILE_NAME = "status-banner.png";
-const STATUS_BANNER_PATH = path.join(__dirname, "..", "assets", STATUS_BANNER_FILE_NAME);
+const ASSET_DIR = path.join(__dirname, "..", "assets");
+const STATUS_BANNER_FILES = ["status-banner.gif", "status-banner.png"];
+const STATUS_LOGO_FILES = ["status-logo.gif", "status-logo.png"];
 
-function hasLocalStatusBanner() {
-  return fs.existsSync(STATUS_BANNER_PATH);
-}
-
-function buildBannerAttachment() {
-  if (!hasLocalStatusBanner()) {
-    return null;
+function findAsset(fileNames) {
+  for (const fileName of fileNames) {
+    const filePath = path.join(ASSET_DIR, fileName);
+    if (fs.existsSync(filePath)) {
+      return { fileName, filePath };
+    }
   }
 
-  return new AttachmentBuilder(STATUS_BANNER_PATH, { name: STATUS_BANNER_FILE_NAME });
+  return null;
 }
 
-function messageHasLocalBanner(message) {
-  return message?.attachments?.some((attachment) => attachment.name === STATUS_BANNER_FILE_NAME);
+function getLocalStatusAssets() {
+  return {
+    banner: findAsset(STATUS_BANNER_FILES),
+    logo: findAsset(STATUS_LOGO_FILES)
+  };
 }
 
-function applyStatusImage(embed, config, useLocalBanner) {
-  if (useLocalBanner && hasLocalStatusBanner()) {
-    embed.setImage(`attachment://${STATUS_BANNER_FILE_NAME}`);
-    return;
-  }
+function buildAssetAttachments(assets) {
+  return [assets.banner, assets.logo]
+    .filter(Boolean)
+    .map((asset) => new AttachmentBuilder(asset.filePath, { name: asset.fileName }));
+}
 
-  if (config.status.bannerUrl) {
+function messageHasLocalAssets(message, assets) {
+  const expectedNames = [assets.banner?.fileName, assets.logo?.fileName].filter(Boolean);
+  return expectedNames.every((name) => message?.attachments?.some((attachment) => attachment.name === name));
+}
+
+function applyStatusMedia(embed, config, assets) {
+  if (assets.banner) {
+    embed.setImage(`attachment://${assets.banner.fileName}`);
+  } else if (config.status.bannerUrl) {
     embed.setImage(config.status.bannerUrl);
   }
+
+  if (assets.logo) {
+    embed.setThumbnail(`attachment://${assets.logo.fileName}`);
+  }
 }
 
-function attachBannerFile(payload, includeBannerFile) {
-  const attachment = includeBannerFile ? buildBannerAttachment() : null;
-  return attachment ? { ...payload, files: [attachment] } : payload;
+function attachAssetFiles(payload, assets, includeFiles) {
+  const files = includeFiles ? buildAssetAttachments(assets) : [];
+  return files.length ? { ...payload, files } : payload;
 }
 
 function buildBaseUrl(config) {
@@ -80,7 +95,7 @@ async function fetchFiveMStatus(config) {
   if (!baseUrl && !config.fivem.statusUrl) {
     return {
       online: false,
-      reason: "FiveM endpoint ayarlanmadı."
+      reason: "FiveM endpoint ayarlanmadi."
     };
   }
 
@@ -103,24 +118,25 @@ async function fetchFiveMStatus(config) {
   } catch (error) {
     return {
       online: false,
-      reason: error.name === "AbortError" ? "Sunucu zaman aşımına düştü." : error.message,
+      reason: error.name === "AbortError" ? "Sunucu zaman asimina dustu." : error.message,
       checkedAt: new Date()
     };
   }
 }
 
 function buildStatusPayload(config, status, options = {}) {
+  const assets = options.assets || getLocalStatusAssets();
   const clients = Number(status.dynamic?.clients || status.players?.length || 0);
   const maxClients = Number(status.dynamic?.sv_maxclients || status.dynamic?.vars?.sv_maxclients || 0);
   const hostname = status.dynamic?.hostname || config.status.title;
   const color = status.online ? 0x3bd674 : 0xff4757;
-  const title = status.online ? "Sunucu Aktif!" : "Sunucu Kapalı!";
-  const emoji = status.online ? "🟢" : "🔴";
+  const title = status.online ? "Sunucu Aktif!" : "Sunucu Kapali!";
+  const marker = status.online ? "ONLINE" : "OFFLINE";
 
   const embed = new EmbedBuilder()
     .setColor(color)
     .setAuthor({ name: config.status.title })
-    .setTitle(`${emoji} ${title}`)
+    .setTitle(`${marker} | ${title}`)
     .setDescription(`\`\`\`\n${config.fivem.connect}\n\`\`\``)
     .setTimestamp(status.checkedAt || new Date())
     .setFooter({ text: "Creep Roleplay GuardBot" });
@@ -128,12 +144,12 @@ function buildStatusPayload(config, status, options = {}) {
   if (status.online) {
     embed.addFields(
       {
-        name: "Oyuncu Sayısı",
+        name: "Oyuncu Sayisi",
         value: maxClients > 0 ? `${clients}/${maxClients}` : String(clients),
         inline: true
       },
       {
-        name: "Sunucu Adı",
+        name: "Sunucu Adi",
         value: String(hostname).slice(0, 1024),
         inline: true
       }
@@ -141,14 +157,14 @@ function buildStatusPayload(config, status, options = {}) {
   } else {
     embed.addFields({
       name: "Durum",
-      value: `Bağlantı yok${status.reason ? `: ${status.reason}` : ""}`.slice(0, 1024),
+      value: `Baglanti yok${status.reason ? `: ${status.reason}` : ""}`.slice(0, 1024),
       inline: false
     });
   }
 
-  applyStatusImage(embed, config, options.useLocalBanner);
+  applyStatusMedia(embed, config, assets);
 
-  return attachBannerFile({ embeds: [embed] }, options.includeBannerFile);
+  return attachAssetFiles({ embeds: [embed] }, assets, options.includeFiles);
 }
 
 async function fetchTextChannel(client, channelId) {
@@ -161,31 +177,33 @@ async function fetchTextChannel(client, channelId) {
 }
 
 function buildStatusChangePayload(config, status, options = {}) {
-  const title = status.online ? "Sunucu yeniden aktif!" : "Sunucu kapandı!";
+  const assets = options.assets || getLocalStatusAssets();
+  const title = status.online ? "Sunucu yeniden aktif!" : "Sunucu kapandi!";
   const color = status.online ? 0x3bd674 : 0xff4757;
   const description = status.online
     ? `Creep Roleplay tekrar aktif. \`${config.fivem.connect}\``
-    : "Creep Roleplay şu anda kapalı görünüyor. Durum değişince tekrar bildireceğim.";
+    : "Creep Roleplay su anda kapali gorunuyor. Durum degisince tekrar bildirecegim.";
 
   const embed = new EmbedBuilder()
     .setColor(color)
-    .setTitle(status.online ? "🟢 Sunucu Aktif!" : "🔴 Sunucu Kapalı!")
+    .setTitle(status.online ? "ONLINE | Sunucu Aktif!" : "OFFLINE | Sunucu Kapali!")
     .setDescription(description)
     .setTimestamp(status.checkedAt || new Date())
     .setFooter({ text: "Creep Roleplay GuardBot" });
 
-  applyStatusImage(embed, config, options.useLocalBanner);
+  applyStatusMedia(embed, config, assets);
 
-  return attachBannerFile({
+  return attachAssetFiles({
     content: `<@&${config.status.notifyRoleId}> ${title}`,
     embeds: [embed],
     allowedMentions: { roles: [config.status.notifyRoleId] }
-  }, options.includeBannerFile);
+  }, assets, options.includeFiles);
 }
 
 async function upsertStatusMessages(client, storage, config) {
   const status = await fetchFiveMStatus(config);
-  const useLocalBanner = hasLocalStatusBanner();
+  const assets = getLocalStatusAssets();
+  const hasLocalAssets = Boolean(assets.banner || assets.logo);
   const results = [];
   const channels = [];
 
@@ -193,7 +211,7 @@ async function upsertStatusMessages(client, storage, config) {
     const channel = await fetchTextChannel(client, channelId);
 
     if (!channel) {
-      results.push({ channelId, ok: false, reason: "Kanal bulunamadı veya yazılabilir değil." });
+      results.push({ channelId, ok: false, reason: "Kanal bulunamadi veya yazilabilir degil." });
       continue;
     }
 
@@ -206,14 +224,14 @@ async function upsertStatusMessages(client, storage, config) {
       message = await channel.messages.fetch(savedMessageId).catch(() => null);
     }
 
-    if (message && useLocalBanner && !messageHasLocalBanner(message)) {
+    if (message && hasLocalAssets && !messageHasLocalAssets(message, assets)) {
       await message.delete().catch(() => null);
       message = null;
     }
 
     const payload = buildStatusPayload(config, status, {
-      useLocalBanner,
-      includeBannerFile: useLocalBanner && !message
+      assets,
+      includeFiles: hasLocalAssets && !message
     });
 
     if (message) {
@@ -233,14 +251,14 @@ async function upsertStatusMessages(client, storage, config) {
 
     if (changed) {
       const notification = buildStatusChangePayload(config, status, {
-        useLocalBanner,
-        includeBannerFile: useLocalBanner
+        assets,
+        includeFiles: hasLocalAssets
       });
       const guildChannels = channels.filter((item) => item.guildId === guildId);
 
       for (const item of guildChannels) {
         await item.channel.send(notification).catch((error) => {
-          results.push({ channelId: item.channelId, ok: false, reason: `Bildirim gönderilemedi: ${error.message}` });
+          results.push({ channelId: item.channelId, ok: false, reason: `Bildirim gonderilemedi: ${error.message}` });
         });
       }
     }

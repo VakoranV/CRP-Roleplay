@@ -79,7 +79,7 @@ const config = {
     title: cleanText(process.env.STATUS_TITLE, "Creep Roleplay"),
     bannerUrl: cleanText(
       process.env.STATUS_BANNER_URL,
-      "https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-banner.png"
+      "https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-banner.gif"
     ),
     notifyRoleId: cleanText(process.env.STATUS_NOTIFY_ROLE_ID, "1512415466436432003")
   },
