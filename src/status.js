@@ -5,11 +5,12 @@ const { AttachmentBuilder, EmbedBuilder } = require("discord.js");
 const ASSET_DIR = path.join(__dirname, "..", "assets");
 const STATUS_BANNER_FILES = ["status-banner.gif", "status-banner.png"];
 const STATUS_LOGO_FILES = ["status-logo.gif", "status-logo.png"];
+const DISCORD_ATTACHMENT_LIMIT_BYTES = 7.5 * 1024 * 1024;
 
 function findAsset(fileNames) {
   for (const fileName of fileNames) {
     const filePath = path.join(ASSET_DIR, fileName);
-    if (fs.existsSync(filePath)) {
+    if (fs.existsSync(filePath) && fs.statSync(filePath).size <= DISCORD_ATTACHMENT_LIMIT_BYTES) {
       return { fileName, filePath };
     }
   }
