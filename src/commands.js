@@ -118,11 +118,11 @@ function getCommandData() {
       ),
     new SlashCommandBuilder()
       .setName("whitelist-ver")
-      .setDescription("Oyuncuya whitelist rol├╝ verir ve loglar.")
+      .setDescription("Oyuncuya whitelist rolu verir ve loglar.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
-          .setDescription("Whitelist verilecek kullan─▒c─▒")
+          .setDescription("Whitelist verilecek kullanici")
           .setRequired(true)
       )
       .addStringOption((option) =>
@@ -133,11 +133,11 @@ function getCommandData() {
       ),
     new SlashCommandBuilder()
       .setName("whitelist-al")
-      .setDescription("Oyuncudan whitelist rol├╝n├╝ al─▒r ve loglar.")
+      .setDescription("Oyuncudan whitelist rolunu alir ve loglar.")
       .addUserOption((option) =>
         option
           .setName("kullanici")
-          .setDescription("Whitelist al─▒nacak kullan─▒c─▒")
+          .setDescription("Whitelist alinacak kullanici")
           .setRequired(true)
       )
       .addStringOption((option) =>
