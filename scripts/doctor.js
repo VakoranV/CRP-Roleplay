@@ -27,6 +27,10 @@ requireSnowflake("TICKET_CHANNEL_ID", config.ticket.channelId);
 requireSnowflake("OWNER_NOTIFY_ID", config.ownerNotifyId);
 requireSnowflake("MAIN_LOG_CHANNEL_ID", config.logs.mainChannelId);
 requireSnowflake("GAME_ADMIN_LOG_CHANNEL_ID", config.logs.gameAdminChannelId);
+requireSnowflake("FIVEM_JOIN_LOG_CHANNEL_ID", config.logs.fivemJoinChannelId);
+requireSnowflake("FIVEM_WEAPON_LOG_CHANNEL_ID", config.logs.weaponChannelId);
+requireSnowflake("FIVEM_ROBBERY_LOG_CHANNEL_ID", config.logs.robberyChannelId);
+requireSnowflake("FIVEM_IC_LOG_CHANNEL_ID", config.logs.icCharacterChannelId);
 requireSnowflake("VOICE_CHANNEL_ID", config.voice.channelId);
 
 for (const [name, roleId] of Object.entries(config.roles)) {

@@ -54,6 +54,16 @@ async function ensureTicketPanelOnStartup() {
   console.log(`[ticket] panel hazır: ${message.id}`);
 }
 
+async function assignAutoJoinRole(member, reason = "Sunucuya katilan oyuncuya otomatik rol") {
+  if (member.user.bot || !config.roles.autoJoinRole || member.roles.cache.has(config.roles.autoJoinRole)) {
+    return;
+  }
+
+  await member.roles.add(config.roles.autoJoinRole, reason).catch((error) => {
+    console.error(`[auto-role] ${member.user.tag} rol alamadi: ${error.message}`);
+  });
+}
+
 async function handleSlashCommand(interaction) {
   if (!interaction.isChatInputCommand() || !interaction.guild) {
     return false;
@@ -155,6 +165,18 @@ client.on(Events.MessageCreate, (message) => {
 client.on(Events.GuildMemberUpdate, (oldMember, newMember) => {
   handleUnauthorizedRoleAdd(oldMember, newMember, config).catch((error) => {
     console.error(`[role-audit] ${error.message}`);
+  });
+
+  if (oldMember.pending && !newMember.pending) {
+    assignAutoJoinRole(newMember, "Uyelik taramasi tamamlandi, otomatik rol").catch((error) => {
+      console.error(`[auto-role] ${error.message}`);
+    });
+  }
+});
+
+client.on(Events.GuildMemberAdd, (member) => {
+  assignAutoJoinRole(member).catch((error) => {
+    console.error(`[auto-role] ${error.message}`);
   });
 });
 

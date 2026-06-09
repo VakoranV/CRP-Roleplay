@@ -62,7 +62,11 @@ const config = {
   storagePath: path.join(__dirname, "..", "data", "state.json"),
   logs: {
     mainChannelId: cleanText(process.env.MAIN_LOG_CHANNEL_ID, "1512775914797142247"),
-    gameAdminChannelId: cleanText(process.env.GAME_ADMIN_LOG_CHANNEL_ID, "1513543120585756732")
+    gameAdminChannelId: cleanText(process.env.GAME_ADMIN_LOG_CHANNEL_ID, "1513543120585756732"),
+    fivemJoinChannelId: cleanText(process.env.FIVEM_JOIN_LOG_CHANNEL_ID, "1513837571862433902"),
+    weaponChannelId: cleanText(process.env.FIVEM_WEAPON_LOG_CHANNEL_ID, "1513837727856988221"),
+    robberyChannelId: cleanText(process.env.FIVEM_ROBBERY_LOG_CHANNEL_ID, "1513837798019305513"),
+    icCharacterChannelId: cleanText(process.env.FIVEM_IC_LOG_CHANNEL_ID, "1513837819297005779")
   },
   bot: {
     activityText: "Creep Roleplay"
@@ -95,6 +99,7 @@ const config = {
     }
   },
   roles: {
+    autoJoinRole: cleanText(process.env.AUTO_JOIN_ROLE_ID, "1512414646550794290"),
     basePlayer: cleanText(process.env.PROFANITY_RULE_ROLE_ID, "1512415466436432003"),
     staff: cleanText(process.env.STAFF_ROLE_ID, "1512443972159803524"),
     whitelistManager: cleanText(process.env.WHITELIST_MANAGER_ROLE_ID, "1513117878185099334"),
