@@ -4,6 +4,7 @@ const { AttachmentBuilder, EmbedBuilder } = require("discord.js");
 
 const ASSET_DIR = path.join(__dirname, "..", "assets");
 const STATUS_BANNER_FILES = ["status-banner.gif", "status-banner.png"];
+const STATUS_LOGO_FILES = ["status-logo.gif", "status-logo.png"];
 const DISCORD_ATTACHMENT_LIMIT_BYTES = 9.5 * 1024 * 1024;
 const USE_LOCAL_STATUS_ATTACHMENTS = String(process.env.STATUS_ATTACH_LOCAL_ASSETS || "").toLowerCase() === "true";
 
@@ -25,7 +26,7 @@ function getLocalStatusAssets() {
 
   return {
     banner: findAsset(STATUS_BANNER_FILES),
-    logo: null
+    logo: findAsset(STATUS_LOGO_FILES)
   };
 }
 
@@ -45,6 +46,12 @@ function applyStatusMedia(embed, config, assets) {
     embed.setImage(`attachment://${assets.banner.fileName}`);
   } else if (config.status.bannerUrl) {
     embed.setImage(config.status.bannerUrl);
+  }
+
+  if (assets.logo) {
+    embed.setThumbnail(`attachment://${assets.logo.fileName}`);
+  } else if (config.status.logoUrl) {
+    embed.setThumbnail(config.status.logoUrl);
   }
 }
 

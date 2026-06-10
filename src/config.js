@@ -88,9 +88,9 @@ const config = {
     cleanupBotMessages: cleanText(process.env.STATUS_CLEANUP_BOT_MESSAGES, "true").toLowerCase() !== "false"
   },
   fivem: {
-    host: cleanText(process.env.FIVEM_HOST, "46.203.182.7"),
+    host: cleanText(process.env.FIVEM_HOST, "45.147.47.211"),
     port: parsePort(process.env.FIVEM_PORT),
-    connect: cleanText(process.env.FIVEM_CONNECT, "connect 46.203.182.7"),
+    connect: cleanText(process.env.FIVEM_CONNECT, "connect 45.147.47.211"),
     statusUrl: cleanText(process.env.FIVEM_STATUS_URL)
   },
   moderation: {

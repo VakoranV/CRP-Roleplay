@@ -33,9 +33,9 @@ $token = Read-Host "Discord bot token"
 @"
 DISCORD_TOKEN=$token
 GUILD_ID=
-FIVEM_HOST=46.203.182.7
+FIVEM_HOST=45.147.47.211
 FIVEM_PORT=30120
-FIVEM_CONNECT=connect 46.203.182.7
+FIVEM_CONNECT=connect 45.147.47.211
 FIVEM_STATUS_URL=
 STATUS_UPDATE_SECONDS=600
 STATUS_BANNER_URL=https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-banner.png
