@@ -16,6 +16,7 @@ const { handleUnauthorizedRoleAdd } = require("./roleAudit");
 const { handleTicketButton, sendOrUpdateTicketPanel } = require("./ticket");
 const { upsertStatusMessages } = require("./status");
 const { connectVoice, destroyVoice } = require("./voicePresence");
+const { logBotEvent, logBotError } = require("./botLog");
 
 if (!config.discordToken) {
   throw new Error("DISCORD_TOKEN eksik. .env dosyasini doldur.");
@@ -121,30 +122,35 @@ client.once(Events.ClientReady, async () => {
     activities: [{ name: config.bot.activityText, type: ActivityType.Watching }],
     status: "online"
   });
+  await logBotEvent(client, config, "Bot aktif", `${client.user.tag} yeniden basladi ve log sistemi aktif.`, 0x3bd674);
 
   try {
     const commandResult = await registerCommands(client, config);
     console.log(`[commands] ${commandResult}`);
   } catch (error) {
     console.error(`[commands] Komut kaydı başarısız: ${error.message}`);
+    await logBotError(client, config, "commands", error);
   }
 
   try {
     await updateStatusNow("startup");
   } catch (error) {
     console.error(`[status] İlk güncelleme başarısız: ${error.message}`);
+    await logBotError(client, config, "status startup", error);
   }
 
   try {
     await ensureTicketPanelOnStartup();
   } catch (error) {
     console.error(`[ticket] Panel kurulumu başarısız: ${error.message}`);
+    await logBotError(client, config, "ticket startup", error);
   }
 
   try {
     await connectVoice(client, config);
   } catch (error) {
     console.error(`[voice] İlk bağlantı başarısız: ${error.message}`);
+    await logBotError(client, config, "voice startup", error);
   }
 
   startAdminLogServer(client, config);
@@ -152,8 +158,14 @@ client.once(Events.ClientReady, async () => {
   statusTimer = setInterval(() => {
     updateStatusNow("interval").catch((error) => {
       console.error(`[status] Güncelleme hatası: ${error.message}`);
+      logBotError(client, config, "status interval", error).catch(() => null);
     });
   }, config.status.updateMs);
+});
+
+client.on(Events.Error, (error) => {
+  console.error(`[client] ${error.message}`);
+  logBotError(client, config, "discord client", error).catch(() => null);
 });
 
 client.on(Events.MessageCreate, (message) => {
@@ -186,6 +198,7 @@ client.on(Events.InteractionCreate, (interaction) => {
     .then((handled) => handled || handleSlashCommand(interaction))
     .catch(async (error) => {
       console.error(`[interaction] ${error.message}`);
+      await logBotError(client, config, "interaction", error).catch(() => null);
       const payload = { content: "İşlem sırasında hata oldu." };
 
       if (interaction.deferred || interaction.replied) {
@@ -194,6 +207,16 @@ client.on(Events.InteractionCreate, (interaction) => {
         await interaction.reply({ ...payload, flags: MessageFlags.Ephemeral }).catch(() => null);
       }
     });
+});
+
+process.on("unhandledRejection", (error) => {
+  console.error("[process] unhandledRejection", error);
+  logBotError(client, config, "unhandledRejection", error).catch(() => null);
+});
+
+process.on("uncaughtException", (error) => {
+  console.error("[process] uncaughtException", error);
+  logBotError(client, config, "uncaughtException", error).catch(() => null);
 });
 
 process.on("SIGINT", () => {

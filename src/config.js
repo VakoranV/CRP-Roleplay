@@ -60,8 +60,8 @@ const config = {
   ownerNotifyId,
   storagePath: path.join(__dirname, "..", "data", "state.json"),
   logs: {
-    mainChannelId: cleanText(process.env.MAIN_LOG_CHANNEL_ID, "1512775914797142247"),
-    gameAdminChannelId: cleanText(process.env.GAME_ADMIN_LOG_CHANNEL_ID, "1513543120585756732"),
+    mainChannelId: cleanText(process.env.MAIN_LOG_CHANNEL_ID, "1512775704507580526"),
+    gameAdminChannelId: cleanText(process.env.GAME_ADMIN_LOG_CHANNEL_ID, "1512775704507580526"),
     fivemJoinChannelId: cleanText(process.env.FIVEM_JOIN_LOG_CHANNEL_ID, "1513837571862433902"),
     weaponChannelId: cleanText(process.env.FIVEM_WEAPON_LOG_CHANNEL_ID, "1513837727856988221"),
     robberyChannelId: cleanText(process.env.FIVEM_ROBBERY_LOG_CHANNEL_ID, "1513837798019305513"),
@@ -84,7 +84,8 @@ const config = {
       process.env.STATUS_LOGO_URL,
       "https://raw.githubusercontent.com/VakoranV/CRP-Roleplay/main/assets/status-logo.gif"
     ),
-    notifyRoleId: cleanText(process.env.STATUS_NOTIFY_ROLE_ID, "1512415466436432003")
+    notifyRoleId: cleanText(process.env.STATUS_NOTIFY_ROLE_ID, "1512415466436432003"),
+    cleanupBotMessages: cleanText(process.env.STATUS_CLEANUP_BOT_MESSAGES, "true").toLowerCase() !== "false"
   },
   fivem: {
     host: cleanText(process.env.FIVEM_HOST, "46.203.182.7"),

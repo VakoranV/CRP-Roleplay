@@ -4,7 +4,7 @@ const { AttachmentBuilder, EmbedBuilder } = require("discord.js");
 
 const ASSET_DIR = path.join(__dirname, "..", "assets");
 const STATUS_BANNER_FILES = ["status-banner.gif", "status-banner.png"];
-const DISCORD_ATTACHMENT_LIMIT_BYTES = 7.5 * 1024 * 1024;
+const DISCORD_ATTACHMENT_LIMIT_BYTES = 9.5 * 1024 * 1024;
 const USE_LOCAL_STATUS_ATTACHMENTS = String(process.env.STATUS_ATTACH_LOCAL_ASSETS || "").toLowerCase() === "true";
 
 function findAsset(fileNames) {
@@ -177,6 +177,25 @@ async function fetchTextChannel(client, channelId) {
   return channel;
 }
 
+async function cleanupBotStatusMessages(channel, keepMessageId) {
+  if (!channel || !keepMessageId) {
+    return;
+  }
+
+  const messages = await channel.messages.fetch({ limit: 50 }).catch(() => null);
+  if (!messages) {
+    return;
+  }
+
+  const staleMessages = messages.filter((message) => {
+    return message.author?.id === channel.client.user?.id && message.id !== keepMessageId;
+  });
+
+  for (const message of staleMessages.values()) {
+    await message.delete().catch(() => null);
+  }
+}
+
 function buildStatusChangePayload(config, status, options = {}) {
   const assets = options.assets || getLocalStatusAssets();
   const title = status.online ? "Sunucu yeniden aktif!" : "Sunucu kapandi!";
@@ -232,7 +251,7 @@ async function upsertStatusMessages(client, storage, config) {
 
     const payload = buildStatusPayload(config, status, {
       assets,
-      includeFiles: hasLocalAssets && !message
+      includeFiles: hasLocalAssets
     });
 
     if (message) {
@@ -242,6 +261,9 @@ async function upsertStatusMessages(client, storage, config) {
     }
 
     storage.setStatusMessage(guildId, channelId, message.id);
+    if (config.status.cleanupBotMessages) {
+      await cleanupBotStatusMessages(channel, message.id);
+    }
     results.push({ channelId, ok: true, messageId: message.id, online: status.online });
   }
 

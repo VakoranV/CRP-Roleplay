@@ -5,7 +5,9 @@ const { memberLabel } = require("./moderationActions");
 
 function roleDiff(oldMember, newMember) {
   const oldIds = new Set(oldMember.roles.cache.keys());
+  const newIds = new Set(newMember.roles.cache.keys());
   const added = [];
+  const removed = [];
 
   for (const [roleId, role] of newMember.roles.cache) {
     if (!oldIds.has(roleId)) {
@@ -13,7 +15,13 @@ function roleDiff(oldMember, newMember) {
     }
   }
 
-  return added;
+  for (const [roleId, role] of oldMember.roles.cache) {
+    if (!newIds.has(roleId)) {
+      removed.push(role);
+    }
+  }
+
+  return { added, removed };
 }
 
 async function findRoleUpdateExecutor(oldMember, newMember) {
@@ -33,17 +41,60 @@ async function findRoleUpdateExecutor(oldMember, newMember) {
   }) || null;
 }
 
+async function logGameAdminRoleChange(oldMember, newMember, config, changes, auditEntry) {
+  const gameAdminRoleId = config.roles.gameAdmin;
+  if (!gameAdminRoleId) {
+    return;
+  }
+
+  const addedGameAdmin = changes.added.find((role) => role.id === gameAdminRoleId);
+  const removedGameAdmin = changes.removed.find((role) => role.id === gameAdminRoleId);
+
+  if (!addedGameAdmin && !removedGameAdmin) {
+    return;
+  }
+
+  const executor = auditEntry?.executor;
+  const executorMember = executor
+    ? await newMember.guild.members.fetch(executor.id).catch(() => null)
+    : null;
+  const added = Boolean(addedGameAdmin);
+  const role = addedGameAdmin || removedGameAdmin;
+
+  await logAction(newMember.client, config, {
+    channelId: config.logs.gameAdminChannelId || config.logs.mainChannelId,
+    color: added ? 0x3bd674 : 0xffb020,
+    title: added ? "Yetkili rolü verildi" : "Yetkili rolü alındı",
+    fields: [
+      { name: added ? "Rol verilen" : "Rol alınan", value: memberLabel(newMember), inline: false },
+      {
+        name: "İşlem yapan",
+        value: executorMember ? memberLabel(executorMember) : (executor ? `${executor.tag} (${executor.id})` : "Audit log bulunamadı."),
+        inline: false
+      },
+      { name: "Rol", value: `<@&${role.id}>`, inline: false }
+    ]
+  });
+}
+
 async function handleUnauthorizedRoleAdd(oldMember, newMember, config) {
   if (oldMember.partial || newMember.partial || oldMember.user.bot) {
     return;
   }
 
-  const addedRoles = roleDiff(oldMember, newMember);
-  if (!addedRoles.length) {
+  const changes = roleDiff(oldMember, newMember);
+  const addedRoles = changes.added;
+  if (!addedRoles.length && !changes.removed.length) {
     return;
   }
 
   const auditEntry = await findRoleUpdateExecutor(oldMember, newMember);
+  await logGameAdminRoleChange(oldMember, newMember, config, changes, auditEntry);
+
+  if (!addedRoles.length) {
+    return;
+  }
+
   const executor = auditEntry?.executor;
 
   if (!executor || executor.bot || executor.id === newMember.client.user.id) {
