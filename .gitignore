@@ -8,3 +8,5 @@ data/*.json
 !data/.gitkeep
 recordings/*.ogg
 !recordings/.gitkeep
+.env.*
+!.env.example
